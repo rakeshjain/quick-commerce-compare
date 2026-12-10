@@ -26,12 +26,12 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Initialize Python 3.12 project with pyproject.toml, uv.lock, and dependencies (pydantic>=2, typer, mcp, httpx, playwright, jsonpath-ng, rapidfuzz, pytest, pyyaml)
-- [ ] T002 [P] Create project directory structure: src/qcompare/{core/,registry/,drivers/,interfaces/}, tests/{unit/,integration/,contract/}, providers/, data/, docs/
-- [ ] T003 [P] Configure pytest with recorded fixtures strategy in pyproject.toml (no live network in tests)
-- [ ] T004 [P] Create data/units.yaml with unit normalization rules (g→grams, kg→grams, ml→milliliters, l→milliliters, nos→count, pcs→count)
-- [ ] T005 [P] Create data/fees.yaml with default fee rule structure (delivery, handling, small_cart_fee, free_delivery_threshold, minimum_order_value)
-- [ ] T005b [P] Implement structured error format module in src/qcompare/errors.py (ApplyError model, error code registry, JSON stderr output per cli-schema.md)
+- [X] T001 Initialize Python 3.12 project with pyproject.toml, uv.lock, and dependencies (pydantic>=2, typer, mcp, httpx, playwright, jsonpath-ng, rapidfuzz, pytest, pyyaml)
+- [X] T002 [P] Create project directory structure: src/qcompare/{core/,registry/,drivers/,interfaces/}, tests/{unit/,integration/,contract/}, providers/, data/, docs/
+- [X] T003 [P] Configure pytest with recorded fixtures strategy in pyproject.toml (no live network in tests)
+- [X] T004 [P] Create data/units.yaml with unit normalization rules (g→grams, kg→grams, ml→milliliters, l→milliliters, nos→count, pcs→count)
+- [X] T005 [P] Create data/fees.yaml with default fee rule structure (delivery, handling, small_cart_fee, free_delivery_threshold, minimum_order_value)
+- [X] T005b [P] Implement structured error format module in src/qcompare/errors.py (ApplyError model, error code registry, JSON stderr output per cli-schema.md)
 
 ---
 
@@ -41,20 +41,20 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T006 Implement Pydantic v2 Provider schema model in src/qcompare/registry/schema.py (id, display_name, transport, capabilities, allowlist, request_templates, response_mappings, cart, rate_limit, serves_pincodes)
-- [ ] T007 [P] Implement provider file validation with actionable error messages in src/qcompare/registry/validation.py
-- [ ] T008 [P] Implement capability check utility in src/qcompare/registry/capability.py
-- [ ] T009 Implement provider file loader in src/qcompare/registry/loader.py (load from providers/ and ~/.config/qcompare/providers/, conflict resolution for duplicate ids)
-- [ ] T010 Implement generic MCP transport driver in src/qcompare/drivers/mcp.py (stdio + remote, OAuth 2.1 + PKCE flow)
-- [ ] T011 [P] Implement generic HTTP transport driver in src/qcompare/drivers/http.py (httpx-based)
-- [ ] T012 [P] Implement generic browser transport driver in src/qcompare/drivers/browser.py (Playwright persistent profiles)
-- [ ] T013 [P] Implement generic CLI transport driver in src/qcompare/drivers/cli.py (subprocess)
-- [ ] T014 Implement Pydantic models in src/qcompare/core/models.py (GroceryItem, PriceQuote, Basket, Plan, CartAction, Location, ProductEquivalence, Preference, PriceDriftRecord, ApplyError) with new fields: Plan.stale_after_minutes, Plan.max_retention_days, PriceDriftRecord.drift_flag, Provider.currency, Location.pincode validation (FR-009a, FR-030, FR-035)
-- [ ] T015 Implement unit normalization engine in src/qcompare/core/units.py (reads data/units.yaml)
-- [ ] T016 Implement product matching engine in src/qcompare/core/matching.py (RapidFuzz with configurable confidence thresholds)
-- [ ] T017 Implement fee calculation engine in src/qcompare/core/fees.py (reads per-provider fee rules from data/fees.yaml + provider overrides)
-- [ ] T018 Implement user config loader in src/qcompare/config.py (load ~/.config/qcompare/config.yaml for locations, preferences)
-- [ ] T019 [SPIKE] Prove OAuth 2.1 + PKCE authentication and search against one real MCP provider — validate transport driver works end-to-end
+- [X] T006 Implement Pydantic v2 Provider schema model in src/qcompare/registry/schema.py (id, display_name, transport, capabilities, allowlist, request_templates, response_mappings, cart, rate_limit, serves_pincodes)
+- [X] T007 [P] Implement provider file validation with actionable error messages in src/qcompare/registry/validation.py
+- [X] T008 [P] Implement capability check utility in src/qcompare/registry/capability.py
+- [X] T009 Implement provider file loader in src/qcompare/registry/loader.py (load from providers/ and ~/.config/qcompare/providers/, conflict resolution for duplicate ids)
+- [X] T010 Implement generic MCP transport driver in src/qcompare/drivers/mcp.py (stdio + remote, OAuth 2.1 + PKCE flow)
+- [X] T011 [P] Implement generic HTTP transport driver in src/qcompare/drivers/http.py (httpx-based)
+- [X] T012 [P] Implement generic browser transport driver in src/qcompare/drivers/browser.py (Playwright persistent profiles)
+- [X] T013 [P] Implement generic CLI transport driver in src/qcompare/drivers/cli.py (subprocess)
+- [X] T014 Implement Pydantic models in src/qcompare/core/models.py (GroceryItem, PriceQuote, Basket, Plan, CartAction, Location, ProductEquivalence, Preference, PriceDriftRecord, ApplyError) with new fields: Plan.stale_after_minutes, Plan.max_retention_days, PriceDriftRecord.drift_flag, Provider.currency, Location.pincode validation (FR-009a, FR-030, FR-035)
+- [X] T015 Implement unit normalization engine in src/qcompare/core/units.py (reads data/units.yaml)
+- [X] T016 Implement product matching engine in src/qcompare/core/matching.py (RapidFuzz with configurable confidence thresholds)
+- [X] T017 Implement fee calculation engine in src/qcompare/core/fees.py (reads per-provider fee rules from data/fees.yaml + provider overrides)
+- [X] T018 Implement user config loader in src/qcompare/config.py (load ~/.config/qcompare/config.yaml for locations, preferences)
+- [X] T019 [SPIKE] Prove OAuth 2.1 + PKCE authentication and search against one real MCP provider — validate transport driver works end-to-end
 
 **Checkpoint**: Foundation ready — user story implementation can now begin in parallel
 
