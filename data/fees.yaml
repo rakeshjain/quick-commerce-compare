@@ -1,0 +1,31 @@
+# Default fee rules for qcompare providers
+# Can be overridden per-provider in provider file
+
+default_fees:
+  delivery:
+    type: flat
+    amount: 20
+    currency: INR
+  handling:
+    type: flat
+    amount: 5
+    currency: INR
+  small_cart_fee:
+    type: flat
+    amount: 15
+    currency: INR
+    threshold: 200  # Applied when cart subtotal < this amount
+  free_delivery_threshold:
+    type: threshold
+    amount: 499  # Free delivery when cart subtotal >= this amount
+  minimum_order_value:
+    type: threshold
+    amount: 199  # Minimum order value required
+
+# Fee calculation rules:
+# 1. Start with item subtotal
+# 2. If subtotal < minimum_order_value, reject (or flag)
+# 3. If subtotal >= free_delivery_threshold, delivery = 0
+# 4. If subtotal < small_cart_fee.threshold, add small_cart_fee
+# 5. Always add handling fee
+# 6. Total = subtotal + delivery + handling + small_cart_fee (if applicable)

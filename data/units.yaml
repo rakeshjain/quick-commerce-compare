@@ -1,0 +1,112 @@
+# Unit normalization rules for qcompare
+# All units normalize to one of three base units: grams, milliliters, count
+
+base_units:
+  - grams
+  - milliliters
+  - count
+
+# Weight conversions (normalize to grams)
+weight:
+  g:
+    base: grams
+    factor: 1
+  gm:
+    base: grams
+    factor: 1
+  gram:
+    base: grams
+    factor: 1
+  grams:
+    base: grams
+    factor: 1
+  kg:
+    base: grams
+    factor: 1000
+  kgs:
+    base: grams
+    factor: 1000
+  kilogram:
+    base: grams
+    factor: 1000
+  kilograms:
+    base: grams
+    factor: 1000
+
+# Volume conversions (normalize to milliliters)
+volume:
+  ml:
+    base: milliliters
+    factor: 1
+  mL:
+    base: milliliters
+    factor: 1
+  milliliter:
+    base: milliliters
+    factor: 1
+  milliliters:
+    base: milliliters
+    factor: 1
+  l:
+    base: milliliters
+    factor: 1000
+  L:
+    base: milliliters
+    factor: 1000
+  liter:
+    base: milliliters
+    factor: 1000
+  liters:
+    base: milliliters
+    factor: 1000
+  litre:
+    base: milliliters
+    factor: 1000
+  litres:
+    base: milliliters
+    factor: 1000
+
+# Count conversions (normalize to count)
+count:
+  nos:
+    base: count
+    factor: 1
+  "no":
+    base: count
+    factor: 1
+  pcs:
+    base: count
+    factor: 1
+  pc:
+    base: count
+    factor: 1
+  piece:
+    base: count
+    factor: 1
+  pieces:
+    base: count
+    factor: 1
+  unit:
+    base: count
+    factor: 1
+  units:
+    base: count
+    factor: 1
+  pack:
+    base: count
+    factor: 1
+  packs:
+    base: count
+    factor: 1
+  packet:
+    base: count
+    factor: 1
+  packets:
+    base: count
+    factor: 1
+
+# Aliases for common compound units
+# e.g., "500g" = 500 * 1g = 500 grams
+# "1kg" = 1 * 1000g = 1000 grams
+# "1L" = 1 * 1000ml = 1000 milliliters
+# "6pcs" = 6 * 1 = 6 count

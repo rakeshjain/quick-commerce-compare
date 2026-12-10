@@ -1,0 +1,81 @@
+# Fake provider for testing qcompare
+# This provider simulates all capabilities with canned responses
+
+id: "fake"
+display_name: "Fake Provider (Test)"
+transport: http
+capabilities:
+  - serviceability
+  - search
+  - cart_get
+  - cart_set
+  - fees
+allowlist: []
+rate_limit_seconds: 5
+serves_pincodes: ["110001", "400001", "560001"]
+currency: INR
+max_file_size: 524288
+
+request_templates:
+  serviceability:
+    method: GET
+    url: "https://fake.example.com/serviceability?pincode={{location.pincode}}"
+    headers:
+      Accept: "application/json"
+    jsonpath: "$.serviceable"
+
+  search:
+    method: GET
+    url: "https://fake.example.com/search?q={{item.name}}&pincode={{location.pincode}}"
+    headers:
+      Accept: "application/json"
+    jsonpath: "$.products[*]"
+
+  cart_get:
+    method: GET
+    url: "https://fake.example.com/cart"
+    headers:
+      Accept: "application/json"
+
+  cart_set:
+    method: POST
+    url: "https://fake.example.com/cart/items"
+    headers:
+      Content-Type: "application/json"
+    json_body:
+      product_id: "{{item.product_id}}"
+      quantity: "{{item.quantity}}"
+
+  fees:
+    method: POST
+    url: "https://fake.example.com/cart/fees"
+    headers:
+      Content-Type: "application/json"
+    json_body:
+      items: "{{items}}"
+      pincode: "{{location.pincode}}"
+
+response_mappings:
+  product_id: "$.id"
+  product_name: "$.name"
+  brand: "$.brand"
+  price: "$.price"
+  size: "$.size"
+  availability: "$.in_stock"
+
+cart:
+  mode: append
+
+fees:
+  delivery:
+    type: flat
+    amount: 20
+  handling:
+    type: flat
+    amount: 5
+  small_cart_fee:
+    type: flat
+    amount: 15
+    threshold: 200
+  free_delivery_threshold: 499
+  minimum_order_value: 199

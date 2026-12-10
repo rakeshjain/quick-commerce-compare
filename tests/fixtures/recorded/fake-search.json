@@ -1,0 +1,44 @@
+{
+  "products": [
+    {
+      "id": "amul-milk-1l",
+      "name": "Amul Milk 1L",
+      "brand": "Amul",
+      "price": 68,
+      "size": "1L",
+      "in_stock": true
+    },
+    {
+      "id": "amul-milk-500ml",
+      "name": "Amul Milk 500ml",
+      "brand": "Amul",
+      "price": 36,
+      "size": "500ml",
+      "in_stock": true
+    },
+    {
+      "id": "bread-brown-400g",
+      "name": "Brown Bread 400g",
+      "brand": "Modern",
+      "price": 45,
+      "size": "400g",
+      "in_stock": true
+    },
+    {
+      "id": "eggs-12pcs",
+      "name": "Eggs 12 pcs",
+      "brand": "Farm Fresh",
+      "price": 72,
+      "size": "12pcs",
+      "in_stock": true
+    },
+    {
+      "id": "banana-1kg",
+      "name": "Banana 1kg",
+      "brand": "",
+      "price": 50,
+      "size": "1kg",
+      "in_stock": true
+    }
+  ]
+}
