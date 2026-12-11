@@ -7,7 +7,15 @@ import json
 from typing import Any
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent, CallToolResult
+from mcp.types import (
+    Tool,
+    TextContent,
+    CallToolResult,
+    ListToolsResult,
+    CallToolRequestParams,
+    PaginatedRequestParams,
+)
+from mcp.server.lowlevel.server import ServerRequestContext
 
 from qcompare.core.models import (
     GroceryItem,
@@ -29,9 +37,6 @@ from qcompare.config import (
 from qcompare.registry.loader import create_provider_loader
 from qcompare.registry.capability import get_supported_operations, is_search_only
 from qcompare.errors import ApplyError, ErrorCode, format_error, create_error
-
-
-server = Server("qcompare")
 
 
 def _parse_items(items_data: list[dict]) -> list[GroceryItem]:
@@ -64,10 +69,12 @@ def _handle_error(e: Exception) -> CallToolResult:
     }))], isError=True)
 
 
-@server.list_tools()
-async def list_tools() -> list[Tool]:
+async def _list_tools(
+    context: ServerRequestContext,
+    params: PaginatedRequestParams | None = None,
+) -> ListToolsResult:
     """List all available MCP tools."""
-    return [
+    tools = [
         Tool(
             name="list_providers",
             description="List all configured providers with their capabilities and status",
@@ -198,11 +205,17 @@ async def list_tools() -> list[Tool]:
             },
         ),
     ]
+    return ListToolsResult(tools=tools)
 
 
-@server.call_tool()
-async def call_tool(name: str, arguments: dict[str, Any]) -> CallToolResult:
+async def _call_tool(
+    context: ServerRequestContext,
+    params: CallToolRequestParams,
+) -> CallToolResult:
     """Handle MCP tool calls."""
+    name = params.name
+    arguments = params.arguments or {}
+
     try:
         if name == "list_providers":
             return await _tool_list_providers(arguments)
@@ -226,6 +239,13 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> CallToolResult:
             return CallToolResult(content=[TextContent(type="text", text=f"Unknown tool: {name}")], isError=True)
     except Exception as e:
         return _handle_error(e)
+
+
+server = Server(
+    "qcompare",
+    on_list_tools=_list_tools,
+    on_call_tool=_call_tool,
+)
 
 
 async def _tool_list_providers(args: dict) -> CallToolResult:
