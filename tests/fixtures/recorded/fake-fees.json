@@ -1,0 +1,7 @@
+{
+  "delivery": 20,
+  "handling": 5,
+  "small_cart_fee": 0,
+  "free_delivery_threshold": 499,
+  "minimum_order_value": 199
+}

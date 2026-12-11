@@ -68,18 +68,18 @@
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Implement comparison orchestrator in src/qcompare/compare.py (iterate enabled providers, call search per item, collect PriceQuotes, compute Basket totals with fees)
-- [ ] T021 [P] [US1] Create fake provider file in providers/fake.yaml with all capabilities (serviceability, search, cart_get, cart_set, fees)
-- [ ] T022 [P] [US1] Create test fixture responses in tests/fixtures/recorded/fake-search.json (recorded provider responses for fake provider search capability)
-- [ ] T023 [US1] ImplementTyper CLI compare command in src/qcompare/interfaces/cli.py (--location, --item, --brand, --size, --quantity, --json)
-- [ ] T024 [US1] Implement MCP tool: compare in src/qcompare/interfaces/mcp_server.py (accept items + location, return baskets with provenance)
-- [ ] T025 [US1] Implement graceful degradation in src/qcompare/compare.py (skip failing providers, continue with remaining, report gaps)
-- [ ] T026 [US1] Implement price provenance enforcement in src/qcompare/compare.py (reject PriceQuotes without fetched_at or source)
-- [ ] T027 [US1] Implement ambiguous match flagging in src/qcompare/core/matching.py (set needs_review=true when confidence < threshold)
-- [ ] T028 [P] [US1] Create unit test for unit normalization in tests/unit/test_units.py (with recorded fixtures)
-- [ ] T029 [P] [US1] Create unit test for product matching in tests/unit/test_matching.py (RapidFuzz confidence thresholds)
-- [ ] T030 [P] [US1] Create unit test for fee calculation in tests/unit/test_fees.py (delivery, handling, small-cart surcharges)
-- [ ] T031 [US1] Create integration test for compare flow with fake provider in tests/integration/test_compare.py
+- [X] T020 [US1] Implement comparison orchestrator in src/qcompare/compare.py (iterate enabled providers, call search per item, collect PriceQuotes, compute Basket totals with fees)
+- [X] T021 [P] [US1] Create fake provider file in providers/fake.yaml with all capabilities (serviceability, search, cart_get, cart_set, fees)
+- [X] T022 [P] [US1] Create test fixture responses in tests/fixtures/recorded/fake-search.json (recorded provider responses for fake provider search capability)
+- [X] T023 [US1] Implement Typer CLI compare command in src/qcompare/interfaces/cli.py (--location, --item, --brand, --size, --quantity, --json)
+- [X] T024 [US1] Implement MCP tool: compare in src/qcompare/interfaces/mcp_server.py (accept items + location, return baskets with provenance)
+- [X] T025 [US1] Implement graceful degradation in src/qcompare/compare.py (skip failing providers, continue with remaining, report gaps)
+- [X] T026 [US1] Implement price provenance enforcement in src/qcompare/compare.py (reject PriceQuotes without fetched_at or source)
+- [X] T027 [US1] Implement ambiguous match flagging in src/qcompare/core/matching.py (set needs_review=true when confidence < threshold)
+- [X] T028 [P] [US1] Create unit test for unit normalization in tests/unit/test_units.py (with recorded fixtures)
+- [X] T029 [P] [US1] Create unit test for product matching in tests/unit/test_matching.py (RapidFuzz confidence thresholds)
+- [X] T030 [P] [US1] Create unit test for fee calculation in tests/unit/test_fees.py (delivery, handling, small-cart surcharges)
+- [X] T031 [US1] Create integration test for compare flow with fake provider in tests/integration/test_compare.py
 
 **Checkpoint**: US1 complete — price comparison works independently with fake provider
 

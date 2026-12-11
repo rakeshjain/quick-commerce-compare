@@ -213,11 +213,12 @@ class ComparisonOrchestrator:
             providers = self.provider_loader.load_enabled()
 
         if not providers:
-            raise create_error(
+            from qcompare.errors import QCompareError
+            raise QCompareError(create_error(
                 ErrorCode.PROVIDER_MISSING_CAPABILITY,
                 "No enabled providers available",
                 "Add providers with 'qcompare providers add' or enable existing ones",
-            )
+            ))
 
         # Search all providers in parallel
         tasks = [
