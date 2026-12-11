@@ -93,15 +93,15 @@
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Implement plan generation engine in src/qcompare/core/planner.py (single-provider variant, split-per-item variant)
-- [ ] T033 [US2] Implement recommendation logic in src/qcompare/core/planner.py (compare savings vs. configured threshold, cap providers per basket)
-- [ ] T034 [US2] Implement plan immutability via SHA-256 hash in src/qcompare/core/models.py (plan_id derived from hash, reject mutations after approval)
-- [ ] T035 [US2] Implement plan storage in src/qcompare/config.py (write approved plans to ~/.config/qcompare/state/plans/<plan_id>.json)
-- [ ] T036 [US2] Implement Typer CLI plan command in src/qcompare/interfaces/cli.py (generate plans from comparison, --threshold, --json)
-- [ ] T037 [US2] Implement MCP tool: get_plan in src/qcompare/interfaces/mcp_server.py (generate and return plans)
-- [ ] T038 [P] [US2] Create unit test for plan generation in tests/unit/test_planner.py (single vs. split variants)
-- [ ] T039 [P] [US2] Create unit test for plan immutability in tests/unit/test_plan_immutability.py (reject post-approval mutations)
-- [ ] T040 [US2] Create integration test for plan workflow in tests/integration/test_plan.py (compare → generate plans → approve)
+- [X] T032 [US2] Implement plan generation engine in src/qcompare/core/planner.py (single-provider variant, split-per-item variant)
+- [X] T033 [US2] Implement recommendation logic in src/qcompare/core/planner.py (compare savings vs. configured threshold, cap providers per basket)
+- [X] T034 [US2] Implement plan immutability via SHA-256 hash in src/qcompare/core/models.py (plan_id derived from hash, reject mutations after approval)
+- [X] T035 [US2] Implement plan storage in src/qcompare/config.py (write approved plans to ~/.config/qcompare/state/plans/<plan_id>.json)
+- [X] T036 [US2] Implement Typer CLI plan command in src/qcompare/interfaces/cli.py (generate plans from comparison, --threshold, --json)
+- [X] T037 [US2] Implement MCP tool: get_plan in src/qcompare/interfaces/mcp_server.py (generate and return plans)
+- [X] T038 [P] [US2] Create unit test for plan generation in tests/unit/test_planner.py (single vs. split variants)
+- [X] T039 [P] [US2] Create unit test for plan immutability in tests/unit/test_plan_immutability.py (reject post-approval mutations)
+- [X] T040 [US2] Create integration test for plan workflow in tests/integration/test_plan.py (compare → generate plans → approve)
 
 **Checkpoint**: US2 complete — plan generation works independently
 

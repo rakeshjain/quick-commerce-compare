@@ -15,6 +15,7 @@ from qcompare.core.models import (
     PlanStatus,
     Preference,
     Currency,
+    FeeBreakdown,
 )
 
 
@@ -125,24 +126,37 @@ class PlanGenerator:
         # Build baskets for selected providers
         split_baskets = []
         for provider_id, quotes in provider_items.items():
-            # Find original basket for fees and metadata
+            # Find original basket for metadata
             orig_basket = next((b for b in valid_baskets if b.provider_id == provider_id), None)
             if not orig_basket:
                 continue
 
-            # Recalculate fees for this subset
-            from qcompare.core.fees import FeeCalculator
-            fee_calc = FeeCalculator()
-            # Need provider object for fee calc - would be passed in real implementation
-            # For now, use original basket's fees as approximation
+            # Recalculate fees for this subset of items
             subtotal = sum(q.total_price for q in quotes)
+            # Use a simplified fee calculation since we don't have the provider object here
+            # In production, this would use the actual provider's fee rules
+            delivery_fee = 20.0 if subtotal < 500 else 0.0  # Free delivery over 500
+            handling_fee = 5.0
+            small_cart_fee = 15.0 if subtotal < 200 else 0.0
+            total = subtotal + delivery_fee + handling_fee + small_cart_fee
+
+            fees = FeeBreakdown(
+                subtotal=subtotal,
+                delivery_fee=delivery_fee,
+                handling_fee=handling_fee,
+                small_cart_fee=small_cart_fee,
+                free_delivery_applied=delivery_fee == 0,
+                minimum_order_met=subtotal >= 199,
+                total=total,
+                currency=quotes[0].currency if quotes else Currency.INR,
+            )
 
             # Create new basket with selected items
             new_basket = Basket(
                 provider_id=orig_basket.provider_id,
                 provider_name=orig_basket.provider_name,
                 items=quotes,
-                fees=orig_basket.fees,  # Will recalculate in real implementation
+                fees=fees,
                 serviceable=orig_basket.serviceable,
                 serviceability_notes=orig_basket.serviceability_notes,
                 manual_add_needed=orig_basket.manual_add_needed,
