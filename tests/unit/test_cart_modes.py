@@ -1,26 +1,24 @@
 """Unit tests for cart read-merge-write logic (replace vs append modes)."""
 
-import pytest
 from datetime import datetime
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
+from qcompare.apply import ApplyEngine
 from qcompare.core.models import (
-    Plan,
-    PlanVariant,
-    PlanStatus,
     Basket,
-    PriceQuote,
-    NormalizedUnit,
-    Currency,
-    Location,
-    Provider,
     Capability,
     CartMode,
+    Currency,
+    Location,
+    NormalizedUnit,
+    PriceQuote,
+    Provider,
     TransportType,
 )
-from qcompare.apply import ApplyEngine, ApplyResult
-from qcompare.errors import ErrorCode, create_error
-from qcompare.drivers.http import HTTPTransportDriver, create_http_driver
+from qcompare.drivers.http import HTTPTransportDriver
+from qcompare.errors import ErrorCode
 
 
 class TestCartReadMergeWrite:
@@ -302,7 +300,7 @@ class TestCartModeModel:
 
     def test_provider_cart_mode_default(self):
         """Test provider defaults to append mode."""
-        from qcompare.core.models import Provider, TransportType, Capability
+        from qcompare.core.models import Capability, Provider, TransportType
         provider = Provider(
             id="test",
             display_name="Test",

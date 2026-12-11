@@ -1,26 +1,22 @@
 """Integration tests for search-only partial providers in qcompare."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from qcompare.compare import ComparisonOrchestrator, compare_prices
 from qcompare.core.models import (
-    Provider,
-    Location,
-    GroceryItem,
     Capability,
-    TransportType,
     CartMode,
     Currency,
-    PriceQuote,
-    NormalizedUnit,
-    MatchConfidence,
-    FeeBreakdown,
-    Basket,
+    GroceryItem,
+    Location,
+    Provider,
+    TransportType,
 )
-from qcompare.compare import compare_prices, ComparisonOrchestrator
 from qcompare.core.planner import PlanGenerator
-from qcompare.registry.loader import ProviderLoader
 from qcompare.registry.capability import is_search_only, requires_manual_add
+from qcompare.registry.loader import ProviderLoader
 
 
 class TestSearchOnlyProvider:

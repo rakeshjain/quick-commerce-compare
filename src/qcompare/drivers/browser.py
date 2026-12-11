@@ -3,16 +3,16 @@
 Uses Playwright with persistent profiles for providers requiring browser automation.
 """
 
-from dataclasses import dataclass
-from typing import Any
-from pathlib import Path
 import asyncio
 import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page
+from playwright.async_api import Browser, BrowserContext, Page, async_playwright
 
-from qcompare.core.models import Provider, TransportType
-from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down
+from qcompare.core.models import Provider
+from qcompare.errors import ErrorCode, create_error
 
 
 @dataclass

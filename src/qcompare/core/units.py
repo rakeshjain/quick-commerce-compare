@@ -6,7 +6,7 @@ Reads rules from data/units.yaml.
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+
 import yaml
 
 from qcompare.core.models import NormalizedUnit

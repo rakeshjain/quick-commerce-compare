@@ -4,23 +4,20 @@ Handles communication with MCP providers via stdio and remote connections.
 Supports OAuth 2.1 + PKCE flow for remote MCP servers.
 """
 
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Any
 import asyncio
 import json
-import subprocess
 import os
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-import httpx
 from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
 from mcp.client.sse import sse_client
+from mcp.client.stdio import stdio_client
 from mcp.types import CallToolResult, TextContent
 
 from qcompare.core.models import Provider, TransportType
-from qcompare.errors import ApplyError, ErrorCode, provider_down, create_error
+from qcompare.errors import ErrorCode, create_error
 
 
 @dataclass

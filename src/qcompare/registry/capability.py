@@ -3,7 +3,7 @@
 Determines which capabilities a provider supports.
 """
 
-from qcompare.core.models import Provider, Capability
+from qcompare.core.models import Capability, Provider
 
 
 def has_capability(provider: Provider, capability: Capability) -> bool:

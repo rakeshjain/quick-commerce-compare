@@ -1,18 +1,19 @@
 """Unit tests for serviceability filtering in qcompare."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from qcompare.compare import ComparisonOrchestrator
 from qcompare.core.models import (
-    Provider,
-    Location,
-    GroceryItem,
     Capability,
-    TransportType,
     CartMode,
     Currency,
+    GroceryItem,
+    Location,
+    Provider,
+    TransportType,
 )
-from qcompare.compare import ComparisonOrchestrator
 from qcompare.registry.loader import ProviderLoader
 
 

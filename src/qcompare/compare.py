@@ -4,32 +4,29 @@ Coordinates searching across providers, normalizing prices, calculating fees,
 and producing comparable baskets.
 """
 
-from typing import Any
 import asyncio
 from datetime import datetime
+from typing import Any
 
+from qcompare.config import load_preferences
+from qcompare.core.fees import FeeCalculator
+from qcompare.core.matching import ProductMatcher
 from qcompare.core.models import (
-    GroceryItem,
-    PriceQuote,
     Basket,
-    NormalizedUnit,
-    MatchConfidence,
-    Provider,
-    Capability,
-    Currency,
+    GroceryItem,
     Location,
+    MatchConfidence,
+    PriceQuote,
+    Provider,
 )
 from qcompare.core.units import UnitNormalizer
-from qcompare.core.matching import ProductMatcher
-from qcompare.core.fees import FeeCalculator
-from qcompare.registry.loader import ProviderLoader
-from qcompare.registry.capability import can_search, is_search_only, requires_manual_add
-from qcompare.drivers.mcp import create_mcp_driver
-from qcompare.drivers.http import create_http_driver
 from qcompare.drivers.browser import create_browser_driver
 from qcompare.drivers.cli import create_cli_driver
-from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down
-from qcompare.config import load_preferences
+from qcompare.drivers.http import create_http_driver
+from qcompare.drivers.mcp import create_mcp_driver
+from qcompare.errors import ErrorCode, create_error
+from qcompare.registry.capability import can_search, requires_manual_add
+from qcompare.registry.loader import ProviderLoader
 
 
 class ComparisonOrchestrator:
@@ -76,7 +73,7 @@ class ComparisonOrchestrator:
                 provider_id=provider.id,
                 provider_name=provider.display_name,
                 serviceable=False,
-                serviceability_notes=f"Provider does not support search capability",
+                serviceability_notes="Provider does not support search capability",
             )
 
         # Check serviceability

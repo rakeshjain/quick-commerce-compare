@@ -1,18 +1,20 @@
 """Unit tests for plan immutability."""
 
-import pytest
-from qcompare.core.models import (
-    Plan,
-    PlanVariant,
-    PlanStatus,
-    Basket,
-    PriceQuote,
-    NormalizedUnit,
-    FeeBreakdown,
-    Currency,
-    MatchConfidence,
-)
 from datetime import datetime
+
+import pytest
+
+from qcompare.core.models import (
+    Basket,
+    Currency,
+    FeeBreakdown,
+    MatchConfidence,
+    NormalizedUnit,
+    Plan,
+    PlanStatus,
+    PlanVariant,
+    PriceQuote,
+)
 
 
 def create_mock_plan() -> Plan:

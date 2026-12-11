@@ -1,29 +1,19 @@
 """Integration tests for apply flow with fake provider."""
 
-import pytest
 import asyncio
 from datetime import datetime
-from pathlib import Path
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch
 
+import pytest
+
+from qcompare.apply import apply_plan
+from qcompare.config import load_plan, load_preferences, save_plan
 from qcompare.core.models import (
     GroceryItem,
     Location,
-    PlanVariant,
     PlanStatus,
-    Currency,
-    PriceQuote,
-    NormalizedUnit,
-    Basket,
-    Plan,
-    Provider,
-    Capability,
-    CartMode,
-    TransportType,
 )
-from qcompare.apply import apply_plan, ApplyEngine
 from qcompare.core.planner import PlanGenerator
-from qcompare.config import save_plan, load_plan, load_preferences, cleanup_old_plans
 from qcompare.registry.loader import create_provider_loader
 from tests.fixtures.http_driver import create_test_http_driver
 
@@ -159,7 +149,7 @@ class TestApplyIntegration:
     async def test_apply_unapproved_plan_without_approve_flag_fails(self, items, location):
         """Test applying unapproved plan without --approve fails appropriately."""
         from qcompare.compare import compare_prices
-        from qcompare.errors import QCompareError, ErrorCode
+        from qcompare.errors import ErrorCode, QCompareError
 
         # Generate a draft plan
         baskets = await compare_prices(items, location)
@@ -190,7 +180,7 @@ class TestApplyIntegration:
     @pytest.mark.asyncio
     async def test_apply_nonexistent_plan_fails(self, location):
         """Test applying nonexistent plan fails with plan_not_found."""
-        from qcompare.errors import QCompareError, ErrorCode
+        from qcompare.errors import ErrorCode, QCompareError
 
         try:
             results = await apply_plan("nonexistent-plan-id", location, approve=False)
@@ -205,7 +195,7 @@ class TestApplyIntegration:
         approved_plan.approved_at = datetime.fromtimestamp(0)  # Very old
         save_plan(approved_plan)
 
-        from qcompare.errors import QCompareError, ErrorCode
+        from qcompare.errors import ErrorCode, QCompareError
 
         try:
             results = await apply_plan(approved_plan.plan_id, location, approve=False)
@@ -243,7 +233,6 @@ class TestApplyCLIIntegration:
     @pytest.mark.skip(reason="CLI patching issue - core functionality tested in TestApplyIntegration")
     def test_apply_command_json_output(self, items, location):
         """Test apply command outputs JSON."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
 
         runner = CliRunner()
@@ -301,7 +290,6 @@ class TestApplyEdgeCases:
     async def test_apply_with_disabled_provider_in_plan(self, items, location):
         """Test apply fails gracefully when plan references disabled provider."""
         from qcompare.compare import compare_prices
-        from qcompare.registry.loader import ProviderLoader
 
         # Generate plan with fake provider
         baskets = await compare_prices(items, location)

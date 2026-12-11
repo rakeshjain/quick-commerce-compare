@@ -6,18 +6,17 @@ Loads user config from ~/.config/qcompare/config.yaml including:
 - Product equivalences (matches.yaml)
 """
 
+import os
 from pathlib import Path
 from typing import Any
+
 import yaml
-import os
 
 from qcompare.core.models import (
     Location,
     Preference,
     ProductEquivalence,
-    Currency,
 )
-
 
 CONFIG_DIR = Path.home() / ".config" / "qcompare"
 CONFIG_FILE = CONFIG_DIR / "config.yaml"
@@ -241,6 +240,7 @@ def load_plan(plan_id: str):
         return None
 
     import json
+
     from qcompare.core.models import Plan
     with open(plan_file) as f:
         data = json.load(f)

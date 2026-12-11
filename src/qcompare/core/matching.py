@@ -6,15 +6,15 @@ Supports user-defined product equivalences and brand-strict mode.
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+
 import yaml
 from rapidfuzz import fuzz, process
 
 from qcompare.core.models import (
     GroceryItem,
-    ProductEquivalence,
     MatchConfidence,
     Preference,
+    ProductEquivalence,
 )
 
 

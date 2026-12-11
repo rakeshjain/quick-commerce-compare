@@ -1,16 +1,16 @@
 """Unit tests for provider file validation."""
 
-import pytest
-from pathlib import Path
 import tempfile
+from pathlib import Path
+
+import pytest
 import yaml
 
+from qcompare.errors import ErrorCode
 from qcompare.registry.validation import (
     validate_provider_file,
     validate_provider_files,
-    ValidationResult,
 )
-from qcompare.errors import ErrorCode, ApplyError
 
 
 class TestProviderFileValidation:
@@ -386,8 +386,8 @@ class TestValidateAndLoadProvider:
             temp_path = Path(f.name)
 
         try:
+            from qcompare.errors import ErrorCode, QCompareError
             from qcompare.registry.validation import validate_and_load_provider
-            from qcompare.errors import QCompareError, ErrorCode
             with pytest.raises(QCompareError) as exc_info:
                 validate_and_load_provider(temp_path)
             assert exc_info.value.apply_error.error_code == ErrorCode.PROVIDER_FILE_INVALID

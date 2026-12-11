@@ -4,14 +4,14 @@ Pydantic v2 models for provider file validation and JSON Schema generation.
 """
 
 from typing import Any
+
 from pydantic import BaseModel, Field, field_validator
-from pydantic.json_schema import GenerateJsonSchema
 
 from qcompare.core.models import (
-    TransportType,
     Capability,
     CartMode,
     Currency,
+    TransportType,
 )
 
 
@@ -99,7 +99,8 @@ class ProviderFile(BaseModel):
 
     def to_provider_model(self, file_path: str) -> "ProviderModel":
         """Convert to internal Provider model."""
-        from qcompare.core.models import Provider, Capability as CoreCapability, CartMode as CoreCartMode, ProviderStatus
+        from qcompare.core.models import CartMode as CoreCartMode
+        from qcompare.core.models import Provider, ProviderStatus
 
         # Determine status from file path
         is_disabled = file_path.endswith(".disabled.yml") or file_path.endswith(".disabled.yaml")

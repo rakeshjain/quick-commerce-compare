@@ -1,13 +1,11 @@
 """Integration tests for price comparison flow with fake provider."""
 
-import pytest
-from pathlib import Path
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch
 
-from qcompare.core.models import GroceryItem, Location
+import pytest
+
 from qcompare.compare import compare_prices
-from qcompare.registry.loader import ProviderLoader
-from qcompare.config import load_preferences
+from qcompare.core.models import GroceryItem, Location
 from tests.fixtures.http_driver import create_test_http_driver
 
 
@@ -128,7 +126,7 @@ class TestCompareIntegration:
         items = [GroceryItem(name="Milk", size="1L", quantity=1)]
 
         # This should raise an error since no enabled providers found
-        from qcompare.errors import QCompareError, ErrorCode
+        from qcompare.errors import ErrorCode, QCompareError
         try:
             baskets = await compare_prices(items, location, provider_ids=["nonexistent"])
             # If it doesn't raise, should return empty list
@@ -159,8 +157,9 @@ class TestCompareCLI:
 
     def test_cli_compare_help(self):
         """Test that CLI compare command exists."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["compare", "--help"])

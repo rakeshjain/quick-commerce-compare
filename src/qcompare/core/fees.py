@@ -6,10 +6,10 @@ and minimum order values per provider.
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+
 import yaml
 
-from qcompare.core.models import FeeBreakdown, Currency, Provider
+from qcompare.core.models import Currency, FeeBreakdown, Provider
 
 
 @dataclass

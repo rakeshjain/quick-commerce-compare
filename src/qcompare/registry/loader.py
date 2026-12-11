@@ -5,12 +5,10 @@ Resolves conflicts: user directory takes precedence over bundled.
 """
 
 from pathlib import Path
-from typing import Any
-import os
 
-from qcompare.registry.schema import ProviderFile, ProviderModel
-from qcompare.registry.validation import validate_provider_files, validate_and_load_provider
-from qcompare.core.models import Provider, TransportType, Capability, CartMode, Currency
+from qcompare.core.models import Provider
+from qcompare.registry.schema import ProviderFile
+from qcompare.registry.validation import validate_and_load_provider, validate_provider_files
 
 
 def _get_bundled_dir() -> Path:

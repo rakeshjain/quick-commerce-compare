@@ -1,47 +1,42 @@
 """Typer CLI interface for qcompare."""
 
-import json
 import asyncio
-from typing import Any
+import json
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
 
+from qcompare.apply import apply_plan
+from qcompare.compare import compare_prices
+from qcompare.config import (
+    add_equivalence,
+    cleanup_old_plans,
+    get_default_location,
+    get_location,
+    list_plans,
+    load_equivalences,
+    load_locations,
+    load_plan,
+    load_preferences,
+    remove_equivalence,
+    remove_location,
+    save_location,
+    save_preferences,
+    set_default_location,
+)
 from qcompare.core.models import (
+    Currency,
     GroceryItem,
     Location,
-    PlanVariant,
-    Currency,
 )
-from qcompare.compare import compare_prices
-from qcompare.apply import apply_plan
 from qcompare.core.planner import PlanGenerator
-from qcompare.config import (
-    load_config,
-    save_config,
-    load_locations,
-    save_location,
-    remove_location,
-    get_location,
-    get_default_location,
-    set_default_location,
-    load_preferences,
-    save_preferences,
-    load_equivalences,
-    add_equivalence,
-    remove_equivalence,
-    list_plans,
-    load_plan,
-    cleanup_old_plans,
-)
-from qcompare.registry.loader import ProviderLoader, create_provider_loader
+from qcompare.errors import ApplyError, ErrorCode, format_error
+from qcompare.registry.capability import get_supported_operations
+from qcompare.registry.loader import create_provider_loader
 from qcompare.registry.validation import validate_provider_file
-from qcompare.registry.capability import get_supported_operations, is_search_only
-from qcompare.errors import format_error, ApplyError, ErrorCode
-
 
 app = typer.Typer(
     name="qcompare",
@@ -437,10 +432,10 @@ def providers_test(
         raise typer.Exit(1)
 
     # Test each capability
-    from qcompare.drivers.mcp import create_mcp_driver
-    from qcompare.drivers.http import create_http_driver
     from qcompare.drivers.browser import create_browser_driver
     from qcompare.drivers.cli import create_cli_driver
+    from qcompare.drivers.http import create_http_driver
+    from qcompare.drivers.mcp import create_mcp_driver
 
     async def test_provider():
         driver = None

@@ -1,6 +1,7 @@
 """Unit tests for unit normalization."""
 
 import pytest
+
 from qcompare.core.units import UnitNormalizer
 
 

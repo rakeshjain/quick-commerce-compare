@@ -1,8 +1,9 @@
 """Unit tests for brand-strict matching in qcompare."""
 
 import pytest
-from qcompare.core.matching import ProductMatcher, MatchResult, MatchConfidence
-from qcompare.core.models import GroceryItem, ProductEquivalence, Preference
+
+from qcompare.core.matching import MatchConfidence, ProductMatcher
+from qcompare.core.models import GroceryItem, Preference, ProductEquivalence
 
 
 class TestBrandStrictMatching:

@@ -1,12 +1,13 @@
 """Test HTTP driver that returns recorded fixtures instead of making live requests."""
 
-from typing import Any
-from pathlib import Path
 import json
+from pathlib import Path
+from typing import Any
+
+from jsonpath_ng import parse as jsonpath_parse
 
 from qcompare.core.models import Provider
 from qcompare.drivers.http import HTTPTransportDriver
-from jsonpath_ng import parse as jsonpath_parse
 
 
 class TestHTTPTransportDriver(HTTPTransportDriver):

@@ -7,15 +7,14 @@ Generates two plan variants:
 Applies recommendation logic based on savings threshold.
 """
 
-from typing import Any
 from qcompare.core.models import (
     Basket,
-    Plan,
-    PlanVariant,
-    PlanStatus,
-    Preference,
     Currency,
     FeeBreakdown,
+    Plan,
+    PlanStatus,
+    PlanVariant,
+    Preference,
 )
 
 

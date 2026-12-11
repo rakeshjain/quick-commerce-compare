@@ -1,22 +1,19 @@
 """Unit tests for plan generation."""
 
+from datetime import datetime
+
 import pytest
+
 from qcompare.core.models import (
     Basket,
-    PriceQuote,
-    NormalizedUnit,
-    FeeBreakdown,
-    PlanVariant,
-    PlanStatus,
     Currency,
+    FeeBreakdown,
     MatchConfidence,
-    Provider,
-    Capability,
-    TransportType,
+    NormalizedUnit,
+    PlanVariant,
+    PriceQuote,
 )
 from qcompare.core.planner import PlanGenerator
-from qcompare.core.fees import FeeCalculator
-from datetime import datetime
 
 
 def create_mock_quote(item_name: str, provider_id: str, unit_price: float, currency: Currency = Currency.INR) -> PriceQuote:

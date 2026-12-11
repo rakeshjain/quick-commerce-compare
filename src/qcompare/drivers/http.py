@@ -3,14 +3,15 @@
 Generic HTTP/REST client for providers with HTTP APIs.
 """
 
+import asyncio
 from dataclasses import dataclass
 from typing import Any
-import asyncio
+
 import httpx
 from jsonpath_ng import parse as jsonpath_parse
 
-from qcompare.core.models import Provider, TransportType
-from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down
+from qcompare.core.models import Provider
+from qcompare.errors import ErrorCode, create_error, provider_down
 
 
 @dataclass

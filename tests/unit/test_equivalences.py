@@ -1,8 +1,9 @@
 """Unit tests for product equivalences in qcompare."""
 
 import pytest
-from qcompare.core.matching import ProductMatcher, MatchResult, MatchConfidence
-from qcompare.core.models import GroceryItem, ProductEquivalence, Preference
+
+from qcompare.core.matching import MatchConfidence, ProductMatcher
+from qcompare.core.models import GroceryItem, Preference, ProductEquivalence
 
 
 class TestProductEquivalences:
@@ -221,8 +222,8 @@ class TestEquivalenceLoading:
 
     def test_load_equivalences_empty_file(self, tmp_path):
         """Loading from non-existent file should return empty dict."""
-        from qcompare.config import load_equivalences
         import qcompare.config as config_module
+        from qcompare.config import load_equivalences
 
         original = config_module.MATCHES_FILE
         config_module.MATCHES_FILE = tmp_path / "matches.yaml"
@@ -235,8 +236,8 @@ class TestEquivalenceLoading:
 
     def test_load_equivalences_valid_yaml(self, tmp_path):
         """Loading from valid YAML should return parsed equivalences."""
-        from qcompare.config import load_equivalences
         import qcompare.config as config_module
+        from qcompare.config import load_equivalences
 
         matches_file = tmp_path / "matches.yaml"
         matches_file.write_text("""
@@ -262,8 +263,12 @@ equivalences:
 
     def test_save_and_load_equivalences(self, tmp_path):
         """Saving and loading equivalences should round-trip correctly."""
-        from qcompare.config import load_equivalences, save_equivalences, add_equivalence, remove_equivalence
         import qcompare.config as config_module
+        from qcompare.config import (
+            add_equivalence,
+            load_equivalences,
+            remove_equivalence,
+        )
 
         matches_file = tmp_path / "matches.yaml"
         original = config_module.MATCHES_FILE

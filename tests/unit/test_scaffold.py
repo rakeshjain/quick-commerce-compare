@@ -1,22 +1,23 @@
 """Unit tests for provider scaffold command in qcompare."""
 
-import pytest
 import tempfile
 from pathlib import Path
 
+import pytest
+
+from qcompare.core.models import TransportType
 from qcompare.registry.templates import (
-    get_template,
-    render_template,
-    TEMPLATE_MAP,
     BASE_TEMPLATE,
-    HTTP_TEMPLATE,
-    MCP_TEMPLATE,
     BROWSER_TEMPLATE,
     CLI_TEMPLATE,
+    HTTP_TEMPLATE,
+    MCP_TEMPLATE,
     SEARCH_ONLY_TEMPLATE,
+    TEMPLATE_MAP,
+    get_template,
+    render_template,
 )
 from qcompare.registry.validation import validate_provider_file
-from qcompare.core.models import TransportType
 
 
 class TestTemplateRendering:
@@ -335,8 +336,9 @@ class TestCLIIntegration:
     @pytest.mark.asyncio
     async def test_cli_scaffold_command_http(self):
         """CLI scaffold command works for HTTP."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -358,8 +360,9 @@ class TestCLIIntegration:
     @pytest.mark.asyncio
     async def test_cli_scaffold_command_invalid_transport(self):
         """CLI scaffold rejects invalid transport."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
         result = runner.invoke(app, [
@@ -374,8 +377,9 @@ class TestCLIIntegration:
     @pytest.mark.asyncio
     async def test_cli_scaffold_command_invalid_id(self):
         """CLI scaffold rejects invalid provider ID."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
         result = runner.invoke(app, [
@@ -390,9 +394,11 @@ class TestCLIIntegration:
     @pytest.mark.asyncio
     async def test_cli_scaffold_command_json_output(self):
         """CLI scaffold supports JSON output."""
-        from qcompare.interfaces.cli import app
-        from typer.testing import CliRunner
         import json
+
+        from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
         result = runner.invoke(app, [

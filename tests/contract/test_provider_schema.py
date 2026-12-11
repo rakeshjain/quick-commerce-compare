@@ -1,17 +1,16 @@
 """Contract tests for provider schema (JSON Schema generation from Pydantic)."""
 
 import json
-import pytest
-from pydantic import BaseModel
 
-from qcompare.registry.schema import ProviderFile, ProviderModel
+import pytest
+
 from qcompare.core.models import (
+    Capability,
+    Currency,
     Provider,
     TransportType,
-    Capability,
-    CartMode,
-    Currency,
 )
+from qcompare.registry.schema import ProviderFile
 
 
 def _resolve_ref(schema: dict, ref: str) -> dict:

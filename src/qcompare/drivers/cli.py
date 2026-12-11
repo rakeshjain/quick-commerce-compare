@@ -3,15 +3,13 @@
 Executes provider commands via subprocess for CLI-based providers.
 """
 
-from dataclasses import dataclass
-from typing import Any
 import asyncio
 import json
-import shlex
-import subprocess
+from dataclasses import dataclass
+from typing import Any
 
-from qcompare.core.models import Provider, TransportType
-from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down
+from qcompare.core.models import Provider
+from qcompare.errors import ApplyError, ErrorCode, create_error
 
 
 @dataclass
@@ -110,7 +108,7 @@ class CLITransportDriver:
                     return {"raw_output": output}
             return {"raw_output": output}
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             raise create_error(
                 ErrorCode.TRANSPORT_CLI_ERROR,
                 f"CLI command timed out after {template.timeout}s: {command}",

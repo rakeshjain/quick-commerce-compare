@@ -1,28 +1,26 @@
 """Unit tests for price drift detection in apply engine."""
 
-import pytest
 from datetime import datetime
-from decimal import Decimal
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
+import pytest
+
+from qcompare.apply import ApplyEngine
 from qcompare.core.models import (
-    Plan,
-    PlanVariant,
-    PlanStatus,
     Basket,
-    PriceQuote,
-    NormalizedUnit,
-    Currency,
-    Location,
-    GroceryItem,
-    Provider,
     Capability,
     CartMode,
+    Currency,
+    Location,
+    NormalizedUnit,
+    Plan,
+    PlanStatus,
+    PlanVariant,
+    PriceQuote,
+    Provider,
     TransportType,
 )
-from qcompare.apply import ApplyEngine, ApplyResult
-from qcompare.registry.loader import ProviderLoader
-from qcompare.drivers.http import HTTPTransportDriver, create_http_driver
+from qcompare.drivers.http import HTTPTransportDriver
 
 
 class TestPriceDriftDetection:

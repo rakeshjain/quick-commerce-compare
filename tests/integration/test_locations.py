@@ -1,23 +1,19 @@
 """Integration tests for multi-location compare in qcompare."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from qcompare.compare import ComparisonOrchestrator, compare_prices
 from qcompare.core.models import (
-    Provider,
-    Location,
-    GroceryItem,
     Capability,
-    TransportType,
     CartMode,
     Currency,
-    PriceQuote,
-    NormalizedUnit,
-    MatchConfidence,
-    FeeBreakdown,
-    Basket,
+    GroceryItem,
+    Location,
+    Provider,
+    TransportType,
 )
-from qcompare.compare import compare_prices, ComparisonOrchestrator
 from qcompare.registry.loader import ProviderLoader
 
 
@@ -632,14 +628,14 @@ class TestLocationManagement:
 
     def test_location_add_and_list(self, temp_config_dir):
         """Test adding and listing locations."""
+
         from qcompare.config import (
-            save_location,
-            load_locations,
-            get_location,
             CONFIG_DIR,
             CONFIG_FILE,
+            get_location,
+            load_locations,
+            save_location,
         )
-        import os
 
         # Override config directory for test
         original_config_dir = CONFIG_DIR
@@ -682,14 +678,14 @@ class TestLocationManagement:
 
     def test_location_remove(self, temp_config_dir):
         """Test removing a location."""
+        import qcompare.config as config_module
         from qcompare.config import (
-            save_location,
+            get_location,
             load_locations,
             remove_location,
-            get_location,
+            save_location,
         )
         from qcompare.core.models import Location
-        import qcompare.config as config_module
 
         original_config_dir = config_module.CONFIG_DIR
         original_config_file = config_module.CONFIG_FILE
@@ -720,14 +716,14 @@ class TestLocationManagement:
 
     def test_location_default_switching(self, temp_config_dir):
         """Test switching default location."""
+        import qcompare.config as config_module
         from qcompare.config import (
-            save_location,
-            load_locations,
-            set_default_location,
             get_default_location,
+            load_locations,
+            save_location,
+            set_default_location,
         )
         from qcompare.core.models import Location
-        import qcompare.config as config_module
 
         original_config_dir = config_module.CONFIG_DIR
         original_config_file = config_module.CONFIG_FILE

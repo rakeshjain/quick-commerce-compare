@@ -4,39 +4,33 @@ Exposes all qcompare functionality as MCP tools for Hermes AI agent.
 """
 
 import json
-from typing import Any
+
 from mcp.server import Server
+from mcp.server.lowlevel.server import ServerRequestContext
 from mcp.server.stdio import stdio_server
 from mcp.types import (
-    Tool,
-    TextContent,
+    CallToolRequestParams,
     CallToolResult,
     ListToolsResult,
-    CallToolRequestParams,
     PaginatedRequestParams,
+    TextContent,
+    Tool,
 )
-from mcp.server.lowlevel.server import ServerRequestContext
 
+from qcompare.apply import apply_plan
+from qcompare.compare import compare_prices
+from qcompare.config import (
+    get_default_location,
+    load_preferences,
+)
 from qcompare.core.models import (
     GroceryItem,
     Location,
-    PlanVariant,
-    Currency,
 )
-from qcompare.compare import compare_prices
-from qcompare.apply import apply_plan
 from qcompare.core.planner import PlanGenerator
-from qcompare.config import (
-    load_preferences,
-    load_locations,
-    get_default_location,
-    list_plans,
-    load_plan,
-    cleanup_old_plans,
-)
+from qcompare.errors import ApplyError, ErrorCode, create_error, format_error
+from qcompare.registry.capability import get_supported_operations
 from qcompare.registry.loader import create_provider_loader
-from qcompare.registry.capability import get_supported_operations, is_search_only
-from qcompare.errors import ApplyError, ErrorCode, format_error, create_error
 
 
 def _parse_items(items_data: list[dict]) -> list[GroceryItem]:
@@ -392,10 +386,10 @@ async def _tool_get_carts(args: dict) -> CallToolResult:
     result = {}
     for provider_id, provider in providers.items():
         try:
-            from qcompare.drivers.mcp import create_mcp_driver
-            from qcompare.drivers.http import create_http_driver
             from qcompare.drivers.browser import create_browser_driver
             from qcompare.drivers.cli import create_cli_driver
+            from qcompare.drivers.http import create_http_driver
+            from qcompare.drivers.mcp import create_mcp_driver
 
             if provider.transport.value == "mcp":
                 driver = await create_mcp_driver(provider)
@@ -420,8 +414,9 @@ async def _tool_get_carts(args: dict) -> CallToolResult:
 
 async def _tool_validate_provider(args: dict) -> CallToolResult:
     from pathlib import Path
-    from qcompare.registry.validation import validate_provider_file
+
     from qcompare.errors import QCompareError
+    from qcompare.registry.validation import validate_provider_file
 
     file_path = Path(args["file_path"])
     result = validate_provider_file(file_path)
@@ -443,10 +438,10 @@ async def _tool_test_provider(args: dict) -> CallToolResult:
             "message": f"Provider '{provider_id}' not found or disabled",
         }))], isError=True)
 
-    from qcompare.drivers.mcp import create_mcp_driver
-    from qcompare.drivers.http import create_http_driver
     from qcompare.drivers.browser import create_browser_driver
     from qcompare.drivers.cli import create_cli_driver
+    from qcompare.drivers.http import create_http_driver
+    from qcompare.drivers.mcp import create_mcp_driver
 
     if provider.transport.value == "mcp":
         driver = await create_mcp_driver(provider)

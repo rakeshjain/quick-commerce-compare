@@ -4,44 +4,37 @@ Executes approved plans by adding items to provider carts,
 re-verifying prices, and reporting final totals with price drift.
 """
 
-from typing import Any
-import asyncio
-from datetime import datetime
 from dataclasses import dataclass
+from typing import Any
 
+from qcompare.config import load_plan, save_plan
+from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
-    Plan,
-    PlanStatus,
     Basket,
-    PriceQuote,
-    PriceDriftRecord,
-    Provider,
-    Capability,
     CartMode,
     Location,
+    PlanStatus,
+    PriceDriftRecord,
+    Provider,
 )
-from qcompare.registry.loader import ProviderLoader
-from qcompare.registry.capability import can_set_cart, can_get_cart
-from qcompare.drivers.mcp import create_mcp_driver
-from qcompare.drivers.http import create_http_driver
+from qcompare.core.units import UnitNormalizer
 from qcompare.drivers.browser import create_browser_driver
 from qcompare.drivers.cli import create_cli_driver
-from qcompare.core.fees import FeeCalculator
-from qcompare.core.units import UnitNormalizer
+from qcompare.drivers.http import create_http_driver
+from qcompare.drivers.mcp import create_mcp_driver
 from qcompare.errors import (
     ApplyError,
     ErrorCode,
+    QCompareError,
+    cart_replaced,
     create_error,
     login_expired,
-    provider_down,
-    price_drift,
-    cart_replaced,
-    partial_success,
     plan_not_found,
     plan_stale,
-    QCompareError,
+    provider_down,
 )
-from qcompare.config import load_plan, save_plan
+from qcompare.registry.capability import can_get_cart, can_set_cart
+from qcompare.registry.loader import ProviderLoader
 
 
 @dataclass

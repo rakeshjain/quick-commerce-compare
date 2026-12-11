@@ -1,20 +1,18 @@
 """Integration tests for plan workflow."""
 
-import pytest
-import asyncio
-from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
+from qcompare.compare import compare_prices
+from qcompare.config import load_plan, load_preferences, save_plan
 from qcompare.core.models import (
     GroceryItem,
     Location,
-    PlanVariant,
     PlanStatus,
-    Currency,
+    PlanVariant,
 )
-from qcompare.compare import compare_prices
 from qcompare.core.planner import PlanGenerator
-from qcompare.config import save_plan, load_plan, load_preferences
 from tests.fixtures.http_driver import create_test_http_driver
 
 
@@ -203,8 +201,10 @@ class TestPlanCLIIntegration:
     def test_plan_command_generates_json_output(self, items, location):
         """Test plan command can output JSON."""
         import json
-        from qcompare.interfaces.cli import app
+
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
 
@@ -226,8 +226,9 @@ class TestPlanCLIIntegration:
     @pytest.mark.skip(reason="CLI patching issue - core functionality tested in TestPlanWorkflow")
     def test_plan_command_with_approve(self, items, location):
         """Test plan command with --approve flag."""
-        from qcompare.interfaces.cli import app
         from typer.testing import CliRunner
+
+        from qcompare.interfaces.cli import app
 
         runner = CliRunner()
 
@@ -255,8 +256,6 @@ class TestPlanEdgeCases:
     async def test_empty_comparison_no_plans(self, location):
         """Test no plans generated from empty comparison."""
         from qcompare.compare import compare_prices
-        from qcompare.core.planner import PlanGenerator
-        from qcompare.config import load_preferences
 
         # Empty items list - compare_prices should raise error
         with pytest.raises(Exception):
@@ -265,8 +264,8 @@ class TestPlanEdgeCases:
     async def test_single_provider_only_single_variant(self, location):
         """Test only single-provider variant when only one provider."""
         from qcompare.compare import compare_prices
-        from qcompare.core.planner import PlanGenerator
         from qcompare.config import load_preferences
+        from qcompare.core.planner import PlanGenerator
 
         # Use an item that exists in the fake fixture
         items = [GroceryItem(name="Amul Milk", brand="Amul", size="1L", quantity=1)]
@@ -286,8 +285,8 @@ class TestPlanEdgeCases:
     async def test_plan_total_cost_includes_fees(self, location):
         """Test plan total_cost includes all fees."""
         from qcompare.compare import compare_prices
-        from qcompare.core.planner import PlanGenerator
         from qcompare.config import load_preferences
+        from qcompare.core.planner import PlanGenerator
 
         items = [
             GroceryItem(name="Item1", size="500g", quantity=1),

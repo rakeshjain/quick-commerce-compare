@@ -1,8 +1,9 @@
 """Unit tests for fee calculation."""
 
 import pytest
-from qcompare.core.fees import FeeCalculator, FeeRules
-from qcompare.core.models import Provider, Currency, TransportType, Capability, CartMode
+
+from qcompare.core.fees import FeeCalculator
+from qcompare.core.models import Capability, Currency, Provider, TransportType
 
 
 class TestFeeCalculator:

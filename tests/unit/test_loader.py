@@ -1,18 +1,17 @@
 """Unit tests for provider file loader."""
 
-import pytest
-from pathlib import Path
 import tempfile
+from pathlib import Path
+
+import pytest
 import yaml
 
 from qcompare.registry.loader import (
-    ProviderLoader,
-    create_provider_loader,
     DEFAULT_BUNDLED_DIR,
     DEFAULT_USER_DIR,
+    ProviderLoader,
+    create_provider_loader,
 )
-from qcompare.registry.schema import ProviderFile
-from qcompare.core.models import Provider, TransportType, Capability, CartMode, Currency
 
 
 class TestProviderLoader:

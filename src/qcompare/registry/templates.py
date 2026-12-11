@@ -5,7 +5,6 @@ Contains embedded templates for scaffolding new provider files.
 
 from string import Template
 
-
 # Base template for all transport types
 BASE_TEMPLATE = """# Provider template for qcompare
 # Fill in all required fields and save as <provider_id>.yaml

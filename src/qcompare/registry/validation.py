@@ -1,20 +1,20 @@
 """Provider file validation with actionable error messages."""
 
 from pathlib import Path
-from typing import Any
+
 import yaml
 from pydantic import ValidationError
 
-from qcompare.registry.schema import ProviderFile
 from qcompare.errors import (
     ApplyError,
     ErrorCode,
     ErrorDetail,
     create_error,
+    provider_duplicate_id,
     provider_file_invalid,
     provider_file_not_found,
-    provider_duplicate_id,
 )
+from qcompare.registry.schema import ProviderFile
 
 
 class ValidationResult:
