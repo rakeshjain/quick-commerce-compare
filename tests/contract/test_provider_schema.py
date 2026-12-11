@@ -382,7 +382,7 @@ class TestFeeTypeSchema:
 
     def test_fee_type_enum_values(self):
         """Test FeeType enum has expected values."""
-        fee_types = [f.value for f in Currency]
+        [f.value for f in Currency]
         # Currency is the only fee-related enum in core.models
         # FeeType doesn't exist as a separate enum - fees use flat/percentage as strings
         pass

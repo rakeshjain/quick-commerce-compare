@@ -109,7 +109,7 @@ class PlanGenerator:
 
         # Group by provider
         provider_items: dict[str, list[PriceQuote]] = {}
-        for item_name, (provider_id, quote) in item_to_best.items():
+        for _item_name, (provider_id, quote) in item_to_best.items():
             if provider_id not in provider_items:
                 provider_items[provider_id] = []
             provider_items[provider_id].append(quote)

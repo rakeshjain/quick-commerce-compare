@@ -427,7 +427,7 @@ class TestServiceabilityFiltering:
         mock_driver.search_products = AsyncMock(return_value=[])
 
         with patch.object(orchestrator, '_create_driver', return_value=mock_driver):
-            baskets = await orchestrator.compare(grocery_items, location_home)
+            await orchestrator.compare(grocery_items, location_home)
 
         # Verify the provider's serves_pincode method was called with correct pincode
         assert provider_serves_specific.serves_pincode("400001") is True

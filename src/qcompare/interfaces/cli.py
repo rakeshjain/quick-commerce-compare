@@ -231,10 +231,7 @@ def plan(
 
     # Get location
     loc = None
-    if location:
-        loc = get_location(location)
-    else:
-        loc = get_default_location()
+    loc = get_location(location) if location else get_default_location()
 
     if not loc:
         print_error(ApplyError(

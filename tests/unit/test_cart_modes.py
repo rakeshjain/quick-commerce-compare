@@ -100,7 +100,6 @@ class TestCartReadMergeWrite:
         engine = ApplyEngine()
 
         # Mock driver: existing cart has 1 item, then returns final cart with all items
-        existing_cart = {"items": [{"name": "Existing Item", "quantity": 1, "price": 10.0}]}
         final_cart = {
             "items": [
                 {"name": "Existing Item", "quantity": 1, "price": 10.0},

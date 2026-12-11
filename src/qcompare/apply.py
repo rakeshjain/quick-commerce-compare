@@ -4,6 +4,7 @@ Executes approved plans by adding items to provider carts,
 re-verifying prices, and reporting final totals with price drift.
 """
 
+import contextlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -176,10 +177,8 @@ class ApplyEngine:
                 # Read final cart
                 final_cart = None
                 if can_get_cart(provider):
-                    try:
+                    with contextlib.suppress(Exception):
                         final_cart = await driver.get_cart()
-                    except Exception:
-                        pass
 
                 # Check if cart was replaced and items displaced
                 displaced = []

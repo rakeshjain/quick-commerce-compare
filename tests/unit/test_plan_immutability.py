@@ -96,7 +96,6 @@ class TestPlanImmutability:
     def test_plan_hash_changes_when_basket_items_change(self):
         """Test hash changes when basket items are modified."""
         plan = create_mock_plan()
-        original_hash = plan.hash
 
         # Add an item to basket
         quote = PriceQuote(
@@ -123,7 +122,6 @@ class TestPlanImmutability:
     def test_plan_hash_changes_when_variant_changes(self):
         """Test hash changes when variant is modified."""
         plan = create_mock_plan()
-        original_hash = plan.hash
 
         plan.variant = PlanVariant.SPLIT_PER_ITEM
 
@@ -132,7 +130,6 @@ class TestPlanImmutability:
     def test_plan_hash_changes_when_provider_id_changes(self):
         """Test hash changes when provider_id in basket changes."""
         plan = create_mock_plan()
-        original_hash = plan.hash
 
         plan.baskets[0].provider_id = "provider_b"
 

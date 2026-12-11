@@ -7,12 +7,12 @@ All errors output as JSON to stderr with:
 - details: optional structured context (file, line, field, expected, got)
 """
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class ErrorCode(str, Enum):
+class ErrorCode(StrEnum):
     """Error codes for all failure modes in qcompare."""
 
     # Provider file errors

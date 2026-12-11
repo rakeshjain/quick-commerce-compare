@@ -6,14 +6,14 @@ All data entities used across the application.
 import hashlib
 import json
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
 
 
-class TransportType(str, Enum):
+class TransportType(StrEnum):
     """Transport mechanisms for provider communication."""
 
     MCP = "mcp"
@@ -22,7 +22,7 @@ class TransportType(str, Enum):
     CLI = "cli"
 
 
-class Capability(str, Enum):
+class Capability(StrEnum):
     """Provider capabilities."""
 
     SERVICEABILITY = "serviceability"
@@ -32,14 +32,14 @@ class Capability(str, Enum):
     FEES = "fees"
 
 
-class CartMode(str, Enum):
+class CartMode(StrEnum):
     """Cart set mode: append or replace."""
 
     APPEND = "append"
     REPLACE = "replace"
 
 
-class ProviderStatus(str, Enum):
+class ProviderStatus(StrEnum):
     """Provider status in registry."""
 
     ENABLED = "enabled"
@@ -47,7 +47,7 @@ class ProviderStatus(str, Enum):
     ERROR = "error"
 
 
-class MatchConfidence(str, Enum):
+class MatchConfidence(StrEnum):
     """Product match confidence levels."""
 
     EXACT = "exact"  # >= 0.95
@@ -55,7 +55,7 @@ class MatchConfidence(str, Enum):
     NO_MATCH = "no_match"  # < 0.80
 
 
-class PlanStatus(str, Enum):
+class PlanStatus(StrEnum):
     """Plan lifecycle status."""
 
     DRAFT = "draft"
@@ -64,7 +64,7 @@ class PlanStatus(str, Enum):
     EXPIRED = "expired"
 
 
-class Currency(str, Enum):
+class Currency(StrEnum):
     """Supported currencies."""
 
     INR = "INR"
@@ -168,7 +168,7 @@ class Basket(BaseModel):
         return sum(item.quantity for item in self.items)
 
 
-class PlanVariant(str, Enum):
+class PlanVariant(StrEnum):
     """Plan generation variants."""
 
     SINGLE_PROVIDER = "single_provider"

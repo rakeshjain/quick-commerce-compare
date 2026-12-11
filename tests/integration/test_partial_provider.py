@@ -270,7 +270,7 @@ class TestSearchOnlyProvider:
         mock_loader = MagicMock(spec=ProviderLoader)
         mock_loader.load_enabled.return_value = {"search-only": search_only_provider}
 
-        mock_driver = self._create_mock_driver()
+        self._create_mock_driver()
 
         def create_new_mock_driver():
             class NewMockDriver:

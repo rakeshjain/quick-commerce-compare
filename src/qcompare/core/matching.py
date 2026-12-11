@@ -203,7 +203,7 @@ class ProductMatcher:
         )
 
         results = []
-        for matched_name, score, index in matches:
+        for _matched_name, score, index in matches:
             matched_product = filtered_products[index]
             normalized_score = score / 100.0
 

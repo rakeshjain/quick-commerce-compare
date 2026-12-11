@@ -183,7 +183,7 @@ class TestApplyIntegration:
         from qcompare.errors import ErrorCode, QCompareError
 
         try:
-            results = await apply_plan("nonexistent-plan-id", location, approve=False)
+            await apply_plan("nonexistent-plan-id", location, approve=False)
         except QCompareError as e:
             assert e.apply_error.error_code == ErrorCode.VALIDATION_PLAN_NOT_FOUND
             assert "nonexistent-plan-id" in e.apply_error.message
@@ -198,7 +198,7 @@ class TestApplyIntegration:
         from qcompare.errors import ErrorCode, QCompareError
 
         try:
-            results = await apply_plan(approved_plan.plan_id, location, approve=False)
+            await apply_plan(approved_plan.plan_id, location, approve=False)
         except QCompareError as e:
             # May raise plan_stale or handle gracefully
             assert e.apply_error.error_code in [
@@ -235,7 +235,7 @@ class TestApplyCLIIntegration:
         """Test apply command outputs JSON."""
         from typer.testing import CliRunner
 
-        runner = CliRunner()
+        CliRunner()
 
         # First generate and approve a plan
         # This is complex to test via CLI, skip for now

@@ -117,7 +117,6 @@ class MCPTransportDriver:
         2. If expired, use refresh token
         3. If no refresh token, initiate PKCE flow
         """
-        oauth = self.config.oauth_config
         token_cache = Path.home() / ".config" / "qcompare" / "state" / f"{self.provider.id}_token.json"
 
         # Try cached token

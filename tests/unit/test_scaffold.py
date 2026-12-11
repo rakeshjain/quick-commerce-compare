@@ -179,7 +179,7 @@ class TestTemplateContent:
 
     def test_all_templates_have_response_mappings(self):
         """All templates include response mappings."""
-        for transport, template in TEMPLATE_MAP.items():
+        for _transport, template in TEMPLATE_MAP.items():
             assert "response_mappings:" in template
             assert "product_id:" in template
             assert "product_name:" in template

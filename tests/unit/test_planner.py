@@ -172,8 +172,6 @@ class TestPlanGenerator:
         split_plan = next(p for p in plans if p.variant == PlanVariant.SPLIT_PER_ITEM)
 
         # Split should save enough to be recommended (>10%)
-        print(f"Single: {single_plan.total_cost}, Split: {split_plan.total_cost}")
-        print(f"Savings: {single_plan.total_cost - split_plan.total_cost}, %: {(single_plan.total_cost - split_plan.total_cost) / single_plan.total_cost * 100:.1f}%")
         assert split_plan.recommended is True
         assert single_plan.recommended is False
 
