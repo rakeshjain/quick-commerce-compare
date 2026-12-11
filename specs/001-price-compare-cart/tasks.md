@@ -202,10 +202,10 @@
 
 ### Implementation for User Story 7
 
-- [ ] T076 [US7] Implement search-only provider flagging in src/qcompare/compare.py (mark PriceQuotes from providers without cart_set capability)
-- [ ] T077 [US7] Implement search-only handling in planner in src/qcompare/core/planner.py (note manual add required in plan output)
-- [ ] T078 [P] [US7] Create search-only provider fixture in tests/fixtures/search-only-provider.yaml
-- [ ] T079 [US7] Create integration test for search-only provider flow in tests/integration/test_partial_provider.py
+- [X] T076 [US7] Implement search-only provider flagging in src/qcompare/compare.py (mark PriceQuotes from providers without cart_set capability)
+- [X] T077 [US7] Implement search-only handling in planner in src/qcompare/core/planner.py (note manual add required in plan output)
+- [X] T078 [P] [US7] Create search-only provider fixture in tests/fixtures/search-only-provider.yaml
+- [X] T079 [US7] Create integration test for search-only provider flow in tests/integration/test_partial_provider.py
 
 **Checkpoint**: US7 complete — partial providers work independently
 

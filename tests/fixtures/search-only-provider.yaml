@@ -1,0 +1,38 @@
+# Search-only provider for testing qcompare
+# This provider only has search capability (no cart_set)
+
+id: "search-only-test"
+display_name: "Search Only Test Provider"
+transport: http
+capabilities:
+  - search
+  - serviceability
+  # No cart_get, cart_set, fees - search only
+allowlist: []
+rate_limit_seconds: 5
+serves_pincodes: ["110001", "400001", "560001"]
+currency: INR
+max_file_size: 524288
+
+request_templates:
+  search:
+    method: GET
+    url: "https://search-only.example.com/search?q={{item.name}}&pincode={{location.pincode}}"
+    headers:
+      Accept: "application/json"
+    jsonpath: "$.products[*]"
+  serviceability:
+    method: GET
+    url: "https://search-only.example.com/serviceability?pincode={{location.pincode}}"
+    jsonpath: "$.serviceable"
+
+response_mappings:
+  product_id: "$.id"
+  product_name: "$.name"
+  brand: "$.brand"
+  price: "$.price"
+  size: "$.size"
+  availability: "$.in_stock"
+
+# No cart configuration (search only)
+# No fee configuration (search only)

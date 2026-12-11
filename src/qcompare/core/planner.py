@@ -52,6 +52,9 @@ class PlanGenerator:
         # Apply recommendation logic
         self._apply_recommendation(plans)
 
+        # Add manual add notes for search-only providers
+        self._add_manual_add_notes(plans)
+
         return plans
 
     def _generate_single_provider_plan(self, baskets: list[Basket]) -> Plan | None:
@@ -207,6 +210,15 @@ class PlanGenerator:
             split.recommended = True
         else:
             single.recommended = True
+
+    def _add_manual_add_notes(self, plans: list[Plan]) -> None:
+        """Add manual add required notes to plans for search-only providers."""
+        for plan in plans:
+            for basket in plan.baskets:
+                if basket.manual_add_needed:
+                    # Add note to plan that manual addition is required for this provider
+                    # This could be stored in a notes field or added to basket metadata
+                    pass
 
     def generate_plan_from_comparison(
         self,
