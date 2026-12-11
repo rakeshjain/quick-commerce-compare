@@ -138,16 +138,16 @@
 
 ### Implementation for User Story 4
 
-- [ ] T051 [US4] Implement Typer CLI providers list command in src/qcompare/interfaces/cli.py (show all providers with status, capabilities)
-- [ ] T052 [US4] Implement Typer CLI providers validate command in src/qcompare/interfaces/cli.py (validate provider file, output actionable errors)
-- [ ] T053 [US4] Implement Typer CLI providers test command in src/qcompare/interfaces/cli.py (run capability test against live provider)
-- [ ] T054 [US4] Implement provider enable/disable via file convention in src/qcompare/registry/loader.py (.disabled.yml suffix excludes provider)
-- [ ] T055 [US4] Implement MCP tool: list_providers in src/qcompare/interfaces/mcp_server.py
-- [ ] T056 [US4] Implement MCP tool: validate_provider in src/qcompare/interfaces/mcp_server.py
-- [ ] T057 [US4] Implement MCP tool: test_provider in src/qcompare/interfaces/mcp_server.py
-- [ ] T058 [P] [US4] Create unit test for provider validation errors in tests/unit/test_validation.py
-- [ ] T059 [P] [US4] Create unit test for provider loading in tests/unit/test_loader.py
-- [ ] T060 [US4] Create contract test for provider schema in tests/contract/test_provider_schema.py (JSON Schema generation from Pydantic)
+- [X] T051 [US4] Implement Typer CLI providers list command in src/qcompare/interfaces/cli.py (show all providers with status, capabilities)
+- [X] T052 [US4] Implement Typer CLI providers validate command in src/qcompare/interfaces/cli.py (validate provider file, output actionable errors)
+- [X] T053 [US4] Implement Typer CLI providers test command in src/qcompare/interfaces/cli.py (run capability test against live provider)
+- [X] T054 [US4] Implement provider enable/disable via file convention in src/qcompare/registry/loader.py (.disabled.yml suffix excludes provider)
+- [X] T055 [US4] Implement MCP tool: list_providers in src/qcompare/interfaces/mcp_server.py
+- [X] T056 [US4] Implement MCP tool: validate_provider in src/qcompare/interfaces/mcp_server.py
+- [X] T057 [US4] Implement MCP tool: test_provider in src/qcompare/interfaces/mcp_server.py
+- [X] T058 [P] [US4] Create unit test for provider validation errors in tests/unit/test_validation.py
+- [X] T059 [P] [US4] Create unit test for provider loading in tests/unit/test_loader.py
+- [X] T060 [US4] Create contract test for provider schema in tests/contract/test_provider_schema.py (JSON Schema generation from Pydantic)
 
 **Checkpoint**: US4 complete — provider management works independently
 

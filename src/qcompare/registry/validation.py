@@ -116,19 +116,19 @@ def validate_provider_files(
     # Bundled providers (lower priority)
     if bundled_dir.exists():
         for file_path in bundled_dir.glob("*.yaml"):
-            if not file_path.name.endswith(".disabled.yml"):
+            if not (file_path.name.endswith(".disabled.yml") or file_path.name.endswith(".disabled.yaml")):
                 all_files.append(("bundled", file_path))
         for file_path in bundled_dir.glob("*.yml"):
-            if not file_path.name.endswith(".disabled.yml"):
+            if not (file_path.name.endswith(".disabled.yml") or file_path.name.endswith(".disabled.yaml")):
                 all_files.append(("bundled", file_path))
 
     # User providers (higher priority)
     if user_dir.exists():
         for file_path in user_dir.glob("*.yaml"):
-            if not file_path.name.endswith(".disabled.yml"):
+            if not (file_path.name.endswith(".disabled.yml") or file_path.name.endswith(".disabled.yaml")):
                 all_files.append(("user", file_path))
         for file_path in user_dir.glob("*.yml"):
-            if not file_path.name.endswith(".disabled.yml"):
+            if not (file_path.name.endswith(".disabled.yml") or file_path.name.endswith(".disabled.yaml")):
                 all_files.append(("user", file_path))
 
     # Validate each file
@@ -170,5 +170,8 @@ def validate_and_load_provider(file_path: Path) -> ProviderFile:
     result = validate_provider_file(file_path)
     if not result.valid:
         # Raise first error as exception for CLI
-        raise result.errors[0]
+        error = result.errors[0]
+        # Wrap in QCompareError so it can be caught as Exception
+        from qcompare.errors import QCompareError
+        raise QCompareError(error)
     return result.provider

@@ -99,7 +99,11 @@ class ProviderFile(BaseModel):
 
     def to_provider_model(self, file_path: str) -> "ProviderModel":
         """Convert to internal Provider model."""
-        from qcompare.core.models import Provider, Capability as CoreCapability, CartMode as CoreCartMode
+        from qcompare.core.models import Provider, Capability as CoreCapability, CartMode as CoreCartMode, ProviderStatus
+
+        # Determine status from file path
+        is_disabled = file_path.endswith(".disabled.yml") or file_path.endswith(".disabled.yaml")
+        status = ProviderStatus.DISABLED if is_disabled else ProviderStatus.ENABLED
 
         return Provider(
             id=self.id,
@@ -116,6 +120,7 @@ class ProviderFile(BaseModel):
             fee_overrides=self.fees.model_dump() if self.fees else {},
             max_file_size=self.max_file_size,
             file_path=file_path,
+            status=status,
         )
 
 

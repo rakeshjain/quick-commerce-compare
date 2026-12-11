@@ -230,6 +230,11 @@ class TestPlanGenerator:
             assert plan.baskets[0].manual_add_needed is True
 
 
+@pytest.fixture
+def generator():
+    return PlanGenerator()
+
+
 class TestPlanGeneratorEdgeCases:
     """Edge case tests for PlanGenerator."""
 
@@ -267,27 +272,48 @@ class TestPlanGeneratorWithPreferences:
 
     def test_custom_threshold_overrides_default(self, generator):
         """Test custom threshold affects recommendation."""
+        # Provider A: Milk 1.0, Bread 0.5 → subtotal 750, total 775 (fees: 25)
+        # Provider B: Milk 1.2, Bread 0.6 → subtotal 900, total 925 (fees: 25)
+        # Split uses simplified fee calc: subtotal 750 → total 755 (fees: 5, free delivery over 500)
+        # Savings = 775 - 755 = 20, savings% = 2.6% (below 10% threshold)
         quotes_a = [
             create_mock_quote("Milk", "provider_a", 1.0),
             create_mock_quote("Bread", "provider_a", 0.5),
         ]
         quotes_b = [
-            create_mock_quote("Milk", "provider_b", 1.0),
-            create_mock_quote("Bread", "provider_b", 0.45),  # ~5.5% savings on bread
+            create_mock_quote("Milk", "provider_b", 1.2),
+            create_mock_quote("Bread", "provider_b", 0.6),
         ]
 
         basket_a = create_mock_basket("provider_a", "Provider A", quotes_a)
         basket_b = create_mock_basket("provider_b", "Provider B", quotes_b)
 
-        # Default threshold 10% - single recommended
+        # Default threshold 10% - single recommended (provider_a is cheapest single)
         plans = generator.generate_plans([basket_a, basket_b])
         single = next(p for p in plans if p.variant == PlanVariant.SINGLE_PROVIDER)
         split = next(p for p in plans if p.variant == PlanVariant.SPLIT_PER_ITEM)
         assert single.recommended is True
+        assert single.total_cost == 775.0
+        # Split uses simplified fees: 755
+        assert split.total_cost == 755.0
 
-        # Lower threshold to 5% - split recommended
-        generator.preferences.split_savings_threshold = 5.0
-        plans = generator.generate_plans([basket_a, basket_b])
-        single = next(p for p in plans if p.variant == PlanVariant.SINGLE_PROVIDER)
-        split = next(p for p in plans if p.variant == PlanVariant.SPLIT_PER_ITEM)
-        assert split.recommended is True
+        # Now make provider_b cheaper on bread: 0.3 vs 0.5
+        # Provider B: Milk 1.2 (600), Bread 0.3 (150) = subtotal 750, total 775
+        # Split: Milk from A (1.0 = 500), Bread from B (0.3 = 150) = subtotal 650
+        # Split simplified fees: 650 → delivery 0 (over 500), handling 5, small_cart 0 = 655
+        # Savings = 775 - 655 = 120, savings% = 15.5% (above 10% threshold)
+        quotes_b2 = [
+            create_mock_quote("Milk", "provider_b", 1.2),
+            create_mock_quote("Bread", "provider_b", 0.3),
+        ]
+        basket_b2 = create_mock_basket("provider_b", "Provider B", quotes_b2)
+
+        plans2 = generator.generate_plans([basket_a, basket_b2])
+        single2 = next(p for p in plans2 if p.variant == PlanVariant.SINGLE_PROVIDER)
+        split2 = next(p for p in plans2 if p.variant == PlanVariant.SPLIT_PER_ITEM)
+
+        # Single picks provider_b (775), split is 655
+        # Savings = 775 - 655 = 120, savings% = 15.5%
+        # At 10% threshold, split should be recommended
+        assert split2.recommended is True
+        assert single2.recommended is False

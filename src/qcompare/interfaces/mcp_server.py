@@ -421,13 +421,15 @@ async def _tool_get_carts(args: dict) -> CallToolResult:
 async def _tool_validate_provider(args: dict) -> CallToolResult:
     from pathlib import Path
     from qcompare.registry.validation import validate_provider_file
+    from qcompare.errors import QCompareError
 
     file_path = Path(args["file_path"])
-    try:
-        provider = validate_provider_file(file_path)
-        return CallToolResult(content=[TextContent(type="text", text=json.dumps(provider.model_dump(mode="json"), indent=2))])
-    except ApplyError as e:
-        return CallToolResult(content=[TextContent(type="text", text=format_error(e))], isError=True)
+    result = validate_provider_file(file_path)
+    if result.valid:
+        return CallToolResult(content=[TextContent(type="text", text=json.dumps(result.provider.model_dump(mode="json"), indent=2))])
+    else:
+        error = result.errors[0]
+        raise QCompareError(error)
 
 
 async def _tool_test_provider(args: dict) -> CallToolResult:
@@ -449,11 +451,11 @@ async def _tool_test_provider(args: dict) -> CallToolResult:
     if provider.transport.value == "mcp":
         driver = await create_mcp_driver(provider)
     elif provider.transport.value == "http":
-        driver = create_http_driver(provider)
+        driver = await create_http_driver(provider)
     elif provider.transport.value == "browser":
-        driver = create_browser_driver(provider)
+        driver = await create_browser_driver(provider)
     elif provider.transport.value == "cli":
-        driver = create_cli_driver(provider)
+        driver = await create_cli_driver(provider)
     else:
         return CallToolResult(content=[TextContent(type="text", text=json.dumps({
             "error": "Unknown transport"

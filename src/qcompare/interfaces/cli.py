@@ -447,11 +447,11 @@ def providers_test(
         if provider.transport.value == "mcp":
             driver = await create_mcp_driver(provider)
         elif provider.transport.value == "http":
-            driver = create_http_driver(provider)
+            driver = await create_http_driver(provider)
         elif provider.transport.value == "browser":
-            driver = create_browser_driver(provider)
+            driver = await create_browser_driver(provider)
         elif provider.transport.value == "cli":
-            driver = create_cli_driver(provider)
+            driver = await create_cli_driver(provider)
 
         results = {}
         if driver:
