@@ -115,16 +115,16 @@
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Implement apply engine in src/qcompare/apply.py (price re-verification at apply time, cart add per provider)
-- [ ] T042 [US3] Implement price drift detection in src/qcompare/apply.py (compare apply-time prices vs. plan prices, record PriceDriftRecord)
-- [ ] T043 [US3] Implement cart read-merge-write logic in src/qcompare/apply.py (handle replace-mode carts: read existing, merge plan items, write back)
-- [ ] T044 [US3] Implement structured error handling in src/qcompare/apply.py (login_expired, provider_down, cart_replaced — with remediation commands)
-- [ ] T045 [US3] Implement Typer CLI apply command in src/qcompare/interfaces/cli.py (--plan-id, --approve, --json)
-- [ ] T046 [US3] Implement MCP tool: apply_plan in src/qcompare/interfaces/mcp_server.py (requires approved plan_id)
-- [ ] T047 [US3] Implement MCP tool: get_carts in src/qcompare/interfaces/mcp_server.py (read current cart state)
-- [ ] T048 [P] [US3] Create unit test for price drift detection in tests/unit/test_drift.py
-- [ ] T049 [P] [US3] Create unit test for cart read-merge-write in tests/unit/test_cart_modes.py
-- [ ] T050 [US3] Create integration test for apply flow with fake provider in tests/integration/test_apply.py
+- [X] T041 [US3] Implement apply engine in src/qcompare/apply.py (price re-verification at apply time, cart add per provider)
+- [X] T042 [US3] Implement price drift detection in src/qcompare/apply.py (compare apply-time prices vs. plan prices, record PriceDriftRecord)
+- [X] T043 [US3] Implement cart read-merge-write logic in src/qcompare/apply.py (handle replace-mode carts: read existing, merge plan items, write back)
+- [X] T044 [US3] Implement structured error handling in src/qcompare/apply.py (login_expired, provider_down, cart_replaced — with remediation commands)
+- [X] T045 [US3] Implement Typer CLI apply command in src/qcompare/interfaces/cli.py (--plan-id, --approve, --json)
+- [X] T046 [US3] Implement MCP tool: apply_plan in src/qcompare/interfaces/mcp_server.py (requires approved plan_id)
+- [X] T047 [US3] Implement MCP tool: get_carts in src/qcompare/interfaces/mcp_server.py (read current cart state)
+- [X] T048 [P] [US3] Create unit test for price drift detection in tests/unit/test_drift.py
+- [X] T049 [P] [US3] Create unit test for cart read-merge-write in tests/unit/test_cart_modes.py
+- [X] T050 [US3] Create integration test for apply flow with fake provider in tests/integration/test_apply.py
 
 **Checkpoint**: US3 complete — full compare → plan → apply flow works end-to-end
 

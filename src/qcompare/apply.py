@@ -39,6 +39,7 @@ from qcompare.errors import (
     partial_success,
     plan_not_found,
     plan_stale,
+    QCompareError,
 )
 from qcompare.config import load_plan, save_plan
 
@@ -236,7 +237,7 @@ class ApplyEngine:
         # Load plan
         plan = load_plan(plan_id)
         if not plan:
-            raise plan_not_found(plan_id)
+            raise QCompareError(plan_not_found(plan_id))
 
         # Check plan status
         if plan.status == PlanStatus.DRAFT:
@@ -244,11 +245,11 @@ class ApplyEngine:
                 plan.mark_approved()
                 save_plan(plan)
             else:
-                raise create_error(
+                raise QCompareError(create_error(
                     ErrorCode.VALIDATION_PLAN_NOT_FOUND,
                     f"Plan {plan_id} is not approved",
                     "Run with --approve to approve and apply, or approve separately",
-                )
+                ))
 
         if plan.status != PlanStatus.APPROVED and plan.status != PlanStatus.APPLIED:
             raise create_error(
@@ -259,7 +260,7 @@ class ApplyEngine:
 
         # Check staleness
         if plan.is_stale():
-            raise plan_stale(plan_id, plan.stale_after_minutes)
+            raise QCompareError(plan_stale(plan_id, plan.stale_after_minutes))
 
         # Get location
         if location is None:
