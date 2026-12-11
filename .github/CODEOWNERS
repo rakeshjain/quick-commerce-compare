@@ -1,0 +1,15 @@
+# CODEOWNERS for qcompare
+# Global owners
+* @rakeshjain
+
+# Core modules
+/src/qcompare/core/ @rakeshjain
+/src/qcompare/registry/ @rakeshjain
+/src/qcompare/drivers/ @rakeshjain
+/src/qcompare/interfaces/ @rakeshjain
+
+# Tests
+/tests/ @rakeshjain
+
+# Documentation
+/docs/ @rakeshjain
