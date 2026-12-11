@@ -183,12 +183,12 @@
 
 ### Implementation for User Story 6
 
-- [ ] T070 [US6] Implement Preference model persistence in src/qcompare/config.py (split_savings_threshold, max_providers_per_basket, brand_strictness, default_location)
-- [ ] T071 [US6] Implement ProductEquivalence loading in src/qcompare/config.py (read ~/.config/qcompare/matches.yaml)
-- [ ] T072 [US6] Implement brand-strict filtering in src/qcompare/core/matching.py (skip non-matching brands when strict mode is on)
-- [ ] T073 [US6] Implement equivalence-based matching in src/qcompare/core/matching.py (user-defined mappings override fuzzy matching)
-- [ ] T074 [P] [US6] Create unit test for brand-strict matching in tests/unit/test_brand_strict.py
-- [ ] T075 [P] [US6] Create unit test for product equivalences in tests/unit/test_equivalences.py
+- [X] T070 [US6] Implement Preference model persistence in src/qcompare/config.py (split_savings_threshold, max_providers_per_basket, brand_strictness, default_location)
+- [X] T071 [US6] Implement ProductEquivalence loading in src/qcompare/config.py (read ~/.config/qcompare/matches.yaml)
+- [X] T072 [US6] Implement brand-strict filtering in src/qcompare/core/matching.py (skip non-matching brands when strict mode is on)
+- [X] T073 [US6] Implement equivalence-based matching in src/qcompare/core/matching.py (user-defined mappings override fuzzy matching)
+- [X] T074 [P] [US6] Create unit test for brand-strict matching in tests/unit/test_brand_strict.py
+- [X] T075 [P] [US6] Create unit test for product equivalences in tests/unit/test_equivalences.py
 
 **Checkpoint**: US6 complete — preferences and matching work independently
 
