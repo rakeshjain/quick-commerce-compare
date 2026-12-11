@@ -212,7 +212,7 @@ class BrowserTransportDriver:
         except Exception:
             return {}
 
-    async def search_products(self, query: str, pincode: str) -> list[dict[str, Any]]:
+    async def search_products(self, query: str, pincode: str, address: str | None = None) -> list[dict[str, Any]]:
         """Search for products via browser automation."""
         variables = {
             "query": query,
@@ -220,11 +220,15 @@ class BrowserTransportDriver:
             "item.name": query,
             "location.pincode": pincode,
         }
+        if address:
+            variables["location.address"] = address
         return await self._execute_actions("search", variables)
 
-    async def check_serviceability(self, pincode: str) -> dict[str, Any]:
+    async def check_serviceability(self, pincode: str, address: str | None = None) -> dict[str, Any]:
         """Check serviceability via browser."""
         variables = {"pincode": pincode, "location.pincode": pincode}
+        if address:
+            variables["location.address"] = address
         await self._execute_actions("serviceability", variables)
         return {"serviceable": True}  # Simplified
 

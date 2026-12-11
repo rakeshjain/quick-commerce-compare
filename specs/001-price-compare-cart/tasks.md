@@ -161,15 +161,15 @@
 
 ### Implementation for User Story 5
 
-- [ ] T061 [US5] Implement Location model persistence in src/qcompare/config.py (save/load locations from config.yaml)
-- [ ] T062 [US5] Implement serviceability check in src/qcompare/compare.py (filter providers by serves_pincodes and location pincode)
-- [ ] T063 [US5] Implement per-provider address override in src/qcompare/compare.py (use location.provider_addresses when calling provider)
-- [ ] T064 [US5] Implement Typer CLI locations list command in src/qcompare/interfaces/cli.py
-- [ ] T065 [US5] Implement Typer CLI locations add command in src/qcompare/interfaces/cli.py (--pincode, --address)
-- [ ] T066 [US5] Implement Typer CLI locations remove command in src/qcompare/interfaces/cli.py
-- [ ] T067 [US5] Implement MCP tool: check_serviceability in src/qcompare/interfaces/mcp_server.py
-- [ ] T068 [P] [US5] Create unit test for serviceability filtering in tests/unit/test_serviceability.py
-- [ ] T069 [US5] Create integration test for multi-location compare in tests/integration/test_locations.py
+- [X] T061 [US5] Implement Location model persistence in src/qcompare/config.py (save/load locations from config.yaml)
+- [X] T062 [US5] Implement serviceability check in src/qcompare/compare.py (filter providers by serves_pincodes and location pincode)
+- [X] T063 [US5] Implement per-provider address override in src/qcompare/compare.py (use location.provider_addresses when calling provider)
+- [X] T064 [US5] Implement Typer CLI locations list command in src/qcompare/interfaces/cli.py
+- [X] T065 [US5] Implement Typer CLI locations add command in src/qcompare/interfaces/cli.py (--pincode, --address)
+- [X] T066 [US5] Implement Typer CLI locations remove command in src/qcompare/interfaces/cli.py
+- [X] T067 [US5] Implement MCP tool: check_serviceability in src/qcompare/interfaces/mcp_server.py
+- [X] T068 [P] [US5] Create unit test for serviceability filtering in tests/unit/test_serviceability.py
+- [X] T069 [US5] Create integration test for multi-location compare in tests/integration/test_locations.py
 
 **Checkpoint**: US5 complete — location management works independently
 

@@ -153,17 +153,23 @@ class MCPTransportDriver:
                 provider_id=self.provider.id,
             ) from e
 
-    async def search_products(self, query: str, location_pincode: str) -> list[dict[str, Any]]:
+    async def search_products(self, query: str, location_pincode: str, address: str | None = None) -> list[dict[str, Any]]:
         """Search for products via MCP."""
-        result = await self.call_tool("search", {
+        args = {
             "query": query,
             "pincode": location_pincode,
-        })
+        }
+        if address:
+            args["address"] = address
+        result = await self.call_tool("search", args)
         return self._parse_search_result(result)
 
-    async def check_serviceability(self, pincode: str) -> dict[str, Any]:
+    async def check_serviceability(self, pincode: str, address: str | None = None) -> dict[str, Any]:
         """Check serviceability via MCP."""
-        result = await self.call_tool("check_serviceability", {"pincode": pincode})
+        args = {"pincode": pincode}
+        if address:
+            args["address"] = address
+        result = await self.call_tool("check_serviceability", args)
         return self._parse_serviceability_result(result)
 
     async def get_cart(self) -> dict[str, Any]:

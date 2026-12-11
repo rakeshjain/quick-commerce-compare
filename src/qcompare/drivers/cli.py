@@ -123,7 +123,7 @@ class CLITransportDriver:
                 provider_id=self.provider.id,
             ) from e
 
-    async def search_products(self, query: str, pincode: str) -> list[dict[str, Any]]:
+    async def search_products(self, query: str, pincode: str, address: str | None = None) -> list[dict[str, Any]]:
         """Search for products via CLI."""
         variables = {
             "query": query,
@@ -131,14 +131,18 @@ class CLITransportDriver:
             "item.name": query,
             "location.pincode": pincode,
         }
+        if address:
+            variables["location.address"] = address
         result = await self._execute("search", variables)
         if isinstance(result, list):
             return result
         return [result] if result else []
 
-    async def check_serviceability(self, pincode: str) -> dict[str, Any]:
+    async def check_serviceability(self, pincode: str, address: str | None = None) -> dict[str, Any]:
         """Check serviceability via CLI."""
         variables = {"pincode": pincode, "location.pincode": pincode}
+        if address:
+            variables["location.address"] = address
         result = await self._execute("serviceability", variables)
         return result if isinstance(result, dict) else {"serviceable": bool(result)}
 

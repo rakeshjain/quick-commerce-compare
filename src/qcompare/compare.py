@@ -99,7 +99,7 @@ class ComparisonOrchestrator:
                 for item in items:
                     # Search for product
                     search_query = item.display_name()
-                    results = await driver.search_products(search_query, location.pincode)
+                    results = await driver.search_products(search_query, location.pincode, provider_address)
 
                     if not results:
                         continue
