@@ -219,10 +219,10 @@
 
 ### Implementation for User Story 8
 
-- [ ] T080 [US8] Implement Typer CLI providers scaffold command in src/qcompare/interfaces/cli.py (generate template provider file)
-- [ ] T081 [US8] Create provider file template with all required fields, examples, and validation rules in src/qcompare/registry/ (embedded template string or file)
-- [ ] T082 [US8] Write provider authoring guide in docs/provider-authoring.md (step-by-step guide for AI agents to write provider files by inspecting the app)
-- [ ] T083 [US8] Create unit test for scaffold output validation in tests/unit/test_scaffold.py
+- [X] T080 [US8] Implement Typer CLI providers scaffold command in src/qcompare/interfaces/cli.py (generate template provider file)
+- [X] T081 [US8] Create provider file template with all required fields, examples, and validation rules in src/qcompare/registry/ (embedded template string or file)
+- [X] T082 [US8] Write provider authoring guide in docs/provider-authoring.md (step-by-step guide for AI agents to write provider files by inspecting the app)
+- [X] T083 [US8] Create unit test for scaffold output validation in tests/unit/test_scaffold.py
 
 **Checkpoint**: US8 complete — provider scaffolding works independently
 

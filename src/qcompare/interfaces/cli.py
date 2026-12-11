@@ -485,88 +485,28 @@ def providers_test(
 
 @providers_app.command("scaffold")
 def providers_scaffold(
+    provider_id: str = typer.Argument(..., help="Provider ID (lowercase, hyphens only)"),
+    display_name: str = typer.Argument(..., help="Human-readable provider name"),
     output: Path = typer.Option(None, "--output", "-o", help="Output file path"),
-    transport: str = typer.Option("http", "--transport", "-t", help="Transport type (mcp, http, browser, cli)"),
+    transport: str = typer.Option("http", "--transport", "-t", help="Transport type (mcp, http, browser, cli, search-only)"),
     json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
 ):
     """Generate a provider file template."""
-    template = f"""# Provider template for qcompare
-# Fill in all required fields and save as <provider_id>.yaml
+    from qcompare.registry.templates import render_template
 
-id: "my-provider"          # Required: lowercase, hyphens only
-display_name: "My Provider"  # Required: human-readable name
-transport: {transport}        # Required: mcp, http, browser, or cli
-capabilities:               # Required: at least one
-  - search
-  - serviceability
-  # - cart_get
-  # - cart_set
-  # - fees
-allowlist: []               # Optional: allowed tool names/endpoints
-rate_limit_seconds: 5       # Required: minimum 5 seconds
-serves_pincodes: []         # Optional: empty = all pincodes
-currency: INR               # Optional: INR or USD
-max_file_size: 524288       # Optional: 512KB default
+    # Validate transport
+    valid_transports = ["http", "mcp", "browser", "cli", "search-only"]
+    if transport not in valid_transports:
+        console.print(f"[red]Invalid transport: {transport}. Valid: {valid_transports}[/red]")
+        raise typer.Exit(1)
 
-# Transport-specific configuration
-request_templates:
-  # Example for HTTP transport:
-  # search:
-  #   method: GET
-  #   url: "https://api.provider.com/search?q={{item.name}}&pincode={{location.pincode}}"
-  #   headers:
-  #     Authorization: "Bearer {{secrets.api_key}}"
-  #   jsonpath: "$.products[*]"
-  # serviceability:
-  #   method: GET
-  #   url: "https://api.provider.com/serviceability?pincode={{location.pincode}}"
-  # cart_get:
-  #   method: GET
-  #   url: "https://api.provider.com/cart"
-  # cart_set:
-  #   method: POST
-  #   url: "https://api.provider.com/cart/items"
-  #   json_body:
-  #     product_id: "{{item.product_id}}"
-  #     quantity: "{{item.quantity}}"
-  # fees:
-  #   method: POST
-  #   url: "https://api.provider.com/cart/fees"
-  #   json_body:
-  #     items: "{{items}}"
-  #     pincode: "{{location.pincode}}"
+    # Validate provider_id format
+    import re
+    if not re.match(r"^[a-z][a-z0-9-]*[a-z0-9]$", provider_id):
+        console.print("[red]Provider ID must be lowercase with hyphens only (e.g., 'my-provider')[/red]")
+        raise typer.Exit(1)
 
-# Response mappings (JSONPath expressions)
-response_mappings:
-  product_id: "$.id"
-  product_name: "$.name"
-  brand: "$.brand"
-  price: "$.price"
-  size: "$.size"
-  availability: "$.in_stock"
-
-# Cart configuration
-cart:
-  mode: append              # append or replace
-  # add_endpoint: "/cart/items"
-  # get_endpoint: "/cart"
-  # item_template: '{{item}}'
-
-# Fee overrides (optional)
-fees:
-  delivery:
-    type: flat
-    amount: 20
-  handling:
-    type: flat
-    amount: 5
-  small_cart_fee:
-    type: flat
-    amount: 15
-    threshold: 200
-  free_delivery_threshold: 499
-  minimum_order_value: 199
-"""
+    template = render_template(transport, provider_id, display_name)
 
     if json_output:
         print_json({"template": template})
