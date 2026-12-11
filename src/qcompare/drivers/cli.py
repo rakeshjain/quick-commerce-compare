@@ -72,6 +72,10 @@ class CLITransportDriver:
         if not template:
             raise ValueError(f"Template '{template_name}' not found in provider config")
 
+        # Check allowlist for CLI transport
+        if self.provider.allowlist and template_name not in self.provider.allowlist:
+            raise PermissionError(f"Command '{template_name}' not in provider allowlist")
+
         await self._rate_limit()
 
         command = self._substitute(template.command, variables)

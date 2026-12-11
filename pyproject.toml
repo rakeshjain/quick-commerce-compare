@@ -73,3 +73,7 @@ strict = true
 
 [tool.typer]
 rich-markup-mode = "rich"
+
+[project.scripts]
+qcompare = "qcompare.interfaces.cli:app"
+qcompare-mcp-server = "qcompare.interfaces.mcp_entrypoint:main"

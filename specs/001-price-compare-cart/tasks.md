@@ -232,13 +232,13 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T084 [P] Implement structured error format across all error paths in src/qcompare/ (JSON on stderr with error code, message, remediation)
-- [ ] T085 [P] Implement rate limiting enforcement in src/qcompare/compare.py (per-provider delays, ≥5s default, refuse zero-delay)
-- [ ] T086 Implement MCP stdio server entrypoint in src/qcompare/interfaces/mcp_server.py (full server with all 9 tools: list_providers, check_serviceability, search, compare, get_plan, apply_plan, get_carts, validate_provider, test_provider)
-- [ ] T087 Implement allowlist enforcement engine (refuse any tool/endpoint not in provider's allowlist per Constitution III)
-- [ ] T088 [P] Run full integration test suite end-to-end (compare → plan → apply with fake provider)
-- [ ] T089 Update docs/provider-authoring.md with real examples from fake provider
-- [ ] T090 Validate quickstart.md scenarios all pass
+- [X] T084 [P] Implement structured error format across all error paths in src/qcompare/ (JSON on stderr with error code, message, remediation)
+- [X] T085 [P] Implement rate limiting enforcement in src/qcompare/compare.py (per-provider delays, ≥5s default, refuse zero-delay)
+- [X] T086 Implement MCP stdio server entrypoint in src/qcompare/interfaces/mcp_server.py (full server with all 9 tools: list_providers, check_serviceability, search, compare, get_plan, apply_plan, get_carts, validate_provider, test_provider)
+- [X] T087 Implement allowlist enforcement engine (refuse any tool/endpoint not in provider's allowlist per Constitution III)
+- [X] T088 [P] Run full integration test suite end-to-end (compare → plan → apply with fake provider)
+- [X] T089 Update docs/provider-authoring.md with real examples from fake provider
+- [X] T090 Validate quickstart.md scenarios all pass
 
 ---
 

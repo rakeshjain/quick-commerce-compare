@@ -45,6 +45,8 @@ class MCPTransportDriver:
         self._session: ClientSession | None = None
         self._stdio_context = None
         self._sse_context = None
+        self._rate_limit_lock = asyncio.Lock()
+        self._last_request_time = 0.0
 
     def _build_config(self, provider: Provider) -> MCPConnectionConfig:
         """Build connection config from provider file."""
@@ -133,6 +135,16 @@ class MCPTransportDriver:
         # In full implementation, this would do the PKCE flow
         raise NotImplementedError("OAuth PKCE flow not yet implemented. Run provider auth manually.")
 
+    async def _rate_limit(self) -> None:
+        """Enforce per-provider rate limit."""
+        async with self._rate_limit_lock:
+            import time
+            elapsed = time.time() - self._last_request_time
+            min_interval = self.provider.rate_limit_seconds
+            if elapsed < min_interval:
+                await asyncio.sleep(min_interval - elapsed)
+            self._last_request_time = time.time()
+
     async def call_tool(self, tool_name: str, arguments: dict[str, Any]) -> CallToolResult:
         """Call an MCP tool on the provider."""
         if not self._session:
@@ -141,6 +153,8 @@ class MCPTransportDriver:
         # Check allowlist
         if self.provider.allowlist and tool_name not in self.provider.allowlist:
             raise PermissionError(f"Tool '{tool_name}' not in provider allowlist")
+
+        await self._rate_limit()
 
         try:
             result = await self._session.call_tool(tool_name, arguments)

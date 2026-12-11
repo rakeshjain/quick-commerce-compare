@@ -38,6 +38,8 @@ class BrowserTransportDriver:
         self.context: BrowserContext | None = None
         self.page: Page | None = None
         self.actions = self._load_actions(provider)
+        self._rate_limit_lock = asyncio.Lock()
+        self._last_request_time = 0.0
 
     def _get_profile_dir(self) -> Path:
         """Get persistent profile directory for this provider."""
@@ -78,11 +80,23 @@ class BrowserTransportDriver:
         self.context = None
         self.page = None
 
+    async def _rate_limit(self) -> None:
+        """Enforce per-provider rate limit."""
+        async with self._rate_limit_lock:
+            import time
+            elapsed = time.time() - self._last_request_time
+            min_interval = self.provider.rate_limit_seconds
+            if elapsed < min_interval:
+                await asyncio.sleep(min_interval - elapsed)
+            self._last_request_time = time.time()
+
     async def _execute_actions(self, action_name: str, variables: dict[str, Any]) -> Any:
         """Execute a sequence of browser actions."""
         actions = self.actions.get(action_name)
         if not actions:
             raise ValueError(f"Action '{action_name}' not defined for provider")
+
+        await self._rate_limit()
 
         for action in actions:
             await self._execute_single_action(action, variables)

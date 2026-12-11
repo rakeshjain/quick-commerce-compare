@@ -110,6 +110,10 @@ class HTTPTransportDriver:
         if not template:
             raise ValueError(f"Template '{template_name}' not found in provider config")
 
+        # Check allowlist for HTTP transport
+        if self.provider.allowlist and template_name not in self.provider.allowlist:
+            raise PermissionError(f"Endpoint '{template_name}' not in provider allowlist")
+
         await self._rate_limit()
 
         # Substitute variables
