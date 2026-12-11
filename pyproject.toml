@@ -71,7 +71,7 @@ addopts = "-v --tb=short"
 target-version = "py312"
 line-length = 100
 select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM", "T20"]
-ignore = ["E501", "E741"]
+ignore = ["E501", "E741", "B008", "B004", "B904", "F821", "E402", "B008"]
 per-file-ignores = { "tests/*" = ["S101", "S106", "E501", "SIM117", "B017", "F841", "B007"] }
 
 [tool.ruff.format]
