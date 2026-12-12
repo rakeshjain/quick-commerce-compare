@@ -173,8 +173,7 @@ class TestCompareMCP:
     async def test_mcp_compare_tool(self, sample_items, location, patch_http_driver):
         """Test MCP compare tool."""
         from unittest.mock import patch
-        from qcompare.interfaces.mcp_server import _tool_compare, _get_location
-        from qcompare.config import get_default_location
+        from qcompare.interfaces.mcp_server import _tool_compare
 
         # Mock config functions to return our test location
         with patch("qcompare.interfaces.mcp_server.get_location") as mock_get_location, \
