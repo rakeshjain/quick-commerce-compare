@@ -11,7 +11,7 @@ import httpx
 from jsonpath_ng import parse as jsonpath_parse
 
 from qcompare.core.models import Provider
-from qcompare.errors import ErrorCode, create_error, provider_down
+from qcompare.errors import ErrorCode, create_error, provider_down, QCompareError
 
 
 @dataclass
@@ -152,7 +152,7 @@ class HTTPTransportDriver:
                 provider_id=self.provider.id,
             ) from e
         except httpx.RequestError as e:
-            raise provider_down(self.provider.id) from e
+            raise QCompareError(provider_down(self.provider.id)) from e
 
     async def search_products(self, query: str, pincode: str, address: str | None = None) -> list[dict[str, Any]]:
         """Search for products via HTTP."""
