@@ -13,6 +13,7 @@ from qcompare.core.fees import FeeCalculator
 from qcompare.core.matching import ProductMatcher
 from qcompare.core.models import (
     Basket,
+    Currency,
     GroceryItem,
     Location,
     MatchConfidence,
