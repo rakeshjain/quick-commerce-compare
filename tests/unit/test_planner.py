@@ -5,8 +5,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
     Basket,
+    Capability,
     Currency,
     FeeBreakdown,
     MatchConfidence,
@@ -14,11 +16,9 @@ from qcompare.core.models import (
     PlanVariant,
     PriceQuote,
     Provider,
-    Capability,
     TransportType,
 )
 from qcompare.core.planner import PlanGenerator
-from qcompare.core.fees import FeeCalculator
 from qcompare.registry.loader import ProviderLoader
 
 

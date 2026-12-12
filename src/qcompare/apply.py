@@ -9,8 +9,14 @@ import contextlib
 from dataclasses import dataclass
 from typing import Any
 
-from qcompare.config import load_plan, load_preferences, save_plan
-from qcompare.config import log_operation, log_error, log_warning
+from qcompare.config import (
+    load_plan,
+    load_preferences,
+    log_error,
+    log_operation,
+    log_warning,
+    save_plan,
+)
 from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
     Basket,
@@ -208,11 +214,11 @@ class ApplyEngine:
                                         "Wait before retrying",
                                         provider_id=provider.id,
                                     ) from e
-                                elif "conflict" in error_msg.lower() or "concurrent" in error_msg.lower():
+                                elif ("conflict" in error_msg.lower() or "concurrent" in error_msg.lower()
+                                      and attempt < max_retries - 1):
                                     # Retry on conflict
-                                    if attempt < max_retries - 1:
-                                        await asyncio.sleep(2 ** attempt)  # Exponential backoff
-                                        continue
+                                    await asyncio.sleep(2 ** attempt)  # Exponential backoff
+                                    continue
                                 items_failed.append({"item": quote.item_name, "error": error_msg})
                                 log_error("apply_item_failed", e, provider_id=provider.id, item=quote.item_name)
                             else:
@@ -268,15 +274,18 @@ class ApplyEngine:
         try:
             from rapidfuzz import fuzz
             for existing_name in existing_items:
-                if isinstance(existing_name, str) and not existing_name.startswith("product_id:"):
-                    if fuzz.ratio(quote.matched_product_name.lower(), existing_name.lower()) > 85:
-                        return True
+                if (isinstance(existing_name, str)
+                    and not existing_name.startswith("product_id:")
+                    and fuzz.ratio(quote.matched_product_name.lower(), existing_name.lower()) > 85):
+                    return True
         except ImportError:
             # Fallback to simple substring match
             for existing_name in existing_items:
-                if isinstance(existing_name, str) and not existing_name.startswith("product_id:"):
-                    if quote.matched_product_name.lower() in existing_name.lower() or existing_name.lower() in quote.matched_product_name.lower():
-                        return True
+                if (isinstance(existing_name, str)
+                    and not existing_name.startswith("product_id:")
+                    and (quote.matched_product_name.lower() in existing_name.lower()
+                         or existing_name.lower() in quote.matched_product_name.lower())):
+                    return True
         return False
 
     async def apply_plan(

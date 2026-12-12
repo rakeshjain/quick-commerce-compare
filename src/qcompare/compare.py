@@ -8,12 +8,11 @@ import asyncio
 from datetime import datetime
 from typing import Any
 
-from qcompare.config import load_preferences, log_operation, log_warning
+from qcompare.config import load_preferences, log_warning
 from qcompare.core.fees import FeeCalculator
 from qcompare.core.matching import ProductMatcher
 from qcompare.core.models import (
     Basket,
-    Currency,
     GroceryItem,
     Location,
     MatchConfidence,

@@ -7,17 +7,14 @@ Generates two plan variants:
 Applies recommendation logic based on savings threshold.
 """
 
-from qcompare.config import log_operation
 from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
     Basket,
     Currency,
-    FeeBreakdown,
     Plan,
     PlanStatus,
     PlanVariant,
     Preference,
-    Provider,
 )
 from qcompare.registry.loader import ProviderLoader
 

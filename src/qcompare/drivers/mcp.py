@@ -118,6 +118,7 @@ class MCPTransportDriver:
         3. If no refresh token, initiate PKCE flow
         """
         import time
+
         import httpx
 
         token_cache = Path.home() / ".config" / "qcompare" / "state" / f"{self.provider.id}_token.json"

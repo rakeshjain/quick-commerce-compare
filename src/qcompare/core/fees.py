@@ -6,12 +6,11 @@ and minimum order values per provider.
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import httpx
 import yaml
 
-from qcompare.config import log_operation, log_warning
+from qcompare.config import log_warning
 from qcompare.core.models import Currency, FeeBreakdown, Provider
 
 
