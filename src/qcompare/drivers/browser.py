@@ -62,9 +62,18 @@ class BrowserTransportDriver:
 
     async def __aenter__(self):
         self.playwright = await async_playwright().start()
+
+        # Determine headless mode: provider config > env var > default True
+        headless = True  # Default to headless for production
+        if self.provider.request_templates.get("browser", {}).get("headless") is not None:
+            headless = self.provider.request_templates["browser"]["headless"]
+        else:
+            import os
+            headless = os.environ.get("QCOMPARE_BROWSER_HEADLESS", "true").lower() != "false"
+
         self.browser = await self.playwright.chromium.launch_persistent_context(
             user_data_dir=str(self.profile_dir),
-            headless=False,  # Set to True for production
+            headless=headless,
             args=["--disable-blink-features=AutomationControlled"],
         )
         self.context = self.browser

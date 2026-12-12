@@ -200,6 +200,9 @@ def plan(
 ):
     """Generate and optionally approve shopping plans."""
 
+    # Cleanup old plans on every plan run
+    cleanup_old_plans(7)
+
     # Parse items (same as compare)
     items = []
     for i, item_str in enumerate(item):

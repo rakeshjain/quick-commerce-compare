@@ -52,6 +52,17 @@ class ProviderLoader:
         # Convert to internal Provider models
         providers = {}
         for provider_id, provider_file in provider_files.items():
+            # Re-validate file size at load time
+            file_path = getattr(provider_file, 'file_path', None)
+            if file_path and Path(file_path).exists():
+                file_size = Path(file_path).stat().st_size
+                max_size = provider_file.max_file_size if hasattr(provider_file, 'max_file_size') else 512 * 1024
+                if file_size > max_size:
+                    from qcompare.config import log_warning
+                    log_warning("provider_file_size_exceeded", provider_id=provider_id,
+                                file_size=file_size, max_size=max_size, path=file_path)
+                    continue  # Skip oversized files
+
             provider = provider_file.to_provider_model(str(provider_file.file_path) if hasattr(provider_file, 'file_path') else "")
             providers[provider_id] = provider
 

@@ -7,6 +7,8 @@ Generates two plan variants:
 Applies recommendation logic based on savings threshold.
 """
 
+from qcompare.config import log_operation
+from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
     Basket,
     Currency,
@@ -15,14 +17,23 @@ from qcompare.core.models import (
     PlanStatus,
     PlanVariant,
     Preference,
+    Provider,
 )
+from qcompare.registry.loader import ProviderLoader
 
 
 class PlanGenerator:
     """Generates shopping plans from provider baskets."""
 
-    def __init__(self, preferences: Preference | None = None):
+    def __init__(
+        self,
+        preferences: Preference | None = None,
+        fee_calculator: FeeCalculator | None = None,
+        provider_loader: ProviderLoader | None = None,
+    ):
         self.preferences = preferences or Preference()
+        self.fee_calculator = fee_calculator or FeeCalculator()
+        self.provider_loader = provider_loader or ProviderLoader()
 
     def generate_plans(self, baskets: list[Basket]) -> list[Plan]:
         """Generate all plan variants from baskets.
@@ -57,7 +68,7 @@ class PlanGenerator:
         return plans
 
     def _generate_single_provider_plan(self, baskets: list[Basket]) -> Plan | None:
-        """Find the single cheapest provider basket."""
+        """Find the single cheapest provider basket with tie-breaking."""
         # Filter to serviceable baskets with items
         valid_baskets = [
             b for b in baskets
@@ -67,8 +78,13 @@ class PlanGenerator:
         if not valid_baskets:
             return None
 
-        # Find cheapest by total cost
-        cheapest = min(valid_baskets, key=lambda b: b.fees.total)
+        # Find cheapest by total cost with tie-breaking: delivery fee -> ETA -> provider ID
+        cheapest = min(valid_baskets, key=lambda b: (
+            b.fees.total,
+            b.fees.delivery_fee,
+            self._get_eta(b.provider_id),
+            b.provider_id
+        ))
 
         plan = Plan(
             variant=PlanVariant.SINGLE_PROVIDER,
@@ -80,11 +96,26 @@ class PlanGenerator:
         )
         return plan
 
+    def _get_eta(self, provider_id: str) -> int:
+        """Get estimated delivery time in minutes for a provider."""
+        provider = self.provider_loader.get_provider(provider_id)
+        if provider and hasattr(provider, 'estimated_delivery_minutes'):
+            return provider.estimated_delivery_minutes
+        # Default ETA based on provider
+        default_etas = {
+            "blinkit": 15,
+            "zepto": 10,
+            "bigbasket": 30,
+            "swiggy": 20,
+        }
+        return default_etas.get(provider_id, 30)
+
     def _generate_split_plan(self, baskets: list[Basket]) -> Plan | None:
         """Generate split-per-item cheapest plan.
 
         For each item, find the cheapest provider. Group by provider.
         Limit to max_providers_per_basket.
+        Uses actual provider FeeCalculator for accurate fee calculation.
         """
         if not baskets:
             return None
@@ -125,7 +156,7 @@ class PlanGenerator:
             )
             provider_items = dict(sorted_providers[:max_providers])
 
-        # Build baskets for selected providers
+        # Build baskets for selected providers using actual FeeCalculator
         split_baskets = []
         for provider_id, quotes in provider_items.items():
             # Find original basket for metadata
@@ -133,25 +164,14 @@ class PlanGenerator:
             if not orig_basket:
                 continue
 
-            # Recalculate fees for this subset of items
-            subtotal = sum(q.total_price for q in quotes)
-            # Use a simplified fee calculation since we don't have the provider object here
-            # In production, this would use the actual provider's fee rules
-            delivery_fee = 20.0 if subtotal < 500 else 0.0  # Free delivery over 500
-            handling_fee = 5.0
-            small_cart_fee = 15.0 if subtotal < 200 else 0.0
-            total = subtotal + delivery_fee + handling_fee + small_cart_fee
+            # Get provider for fee calculation
+            provider = self.provider_loader.get_provider(provider_id)
+            if not provider:
+                continue
 
-            fees = FeeBreakdown(
-                subtotal=subtotal,
-                delivery_fee=delivery_fee,
-                handling_fee=handling_fee,
-                small_cart_fee=small_cart_fee,
-                free_delivery_applied=delivery_fee == 0,
-                minimum_order_met=subtotal >= 199,
-                total=total,
-                currency=quotes[0].currency if quotes else Currency.INR,
-            )
+            # Recalculate fees using actual provider fee rules
+            subtotal = sum(q.total_price for q in quotes)
+            fees = self.fee_calculator.calculate(provider, subtotal)
 
             # Create new basket with selected items
             new_basket = Basket(

@@ -110,26 +110,84 @@ class MCPTransportDriver:
             self._sse_context = None
 
     async def _get_oauth_token(self) -> str:
-        """Get OAuth 2.1 + PKCE access token.
+        """Get OAuth 2.1 + PKCE access token with 10s retry logic.
 
-        This is a simplified implementation. In production, this would:
+        Implements:
         1. Check for cached valid token
-        2. If expired, use refresh token
+        2. If expired, use refresh token with retry
         3. If no refresh token, initiate PKCE flow
         """
+        import time
+        import httpx
+
         token_cache = Path.home() / ".config" / "qcompare" / "state" / f"{self.provider.id}_token.json"
+        oauth_config = self.config.oauth_config or {}
 
         # Try cached token
         if token_cache.exists():
-            import time
             with open(token_cache) as f:
                 cached = json.load(f)
             if cached.get("expires_at", 0) > time.time() + 60:
                 return cached["access_token"]
 
-        # Need to get new token - simplified for now
-        # In full implementation, this would do the PKCE flow
-        raise NotImplementedError("OAuth PKCE flow not yet implemented. Run provider auth manually.")
+        # Try refresh token with retry logic
+        refresh_token = oauth_config.get("refresh_token") or (token_cache.exists() and json.loads(token_cache.read_text()).get("refresh_token"))
+        if refresh_token:
+            for attempt in range(3):
+                try:
+                    token_url = oauth_config.get("token_url")
+                    client_id = oauth_config.get("client_id")
+                    client_secret = oauth_config.get("client_secret")
+
+                    async with httpx.AsyncClient(timeout=10.0) as client:
+                        response = await client.post(token_url, data={
+                            "grant_type": "refresh_token",
+                            "refresh_token": refresh_token,
+                            "client_id": client_id,
+                            "client_secret": client_secret,
+                        })
+                        response.raise_for_status()
+                        token_data = response.json()
+
+                        # Cache new token
+                        token_cache.parent.mkdir(parents=True, exist_ok=True)
+                        new_cache = {
+                            "access_token": token_data["access_token"],
+                            "refresh_token": token_data.get("refresh_token", refresh_token),
+                            "expires_at": time.time() + token_data.get("expires_in", 3600),
+                        }
+                        with open(token_cache, "w") as f:
+                            json.dump(new_cache, f)
+                        os.chmod(token_cache, 0o600)
+
+                        return token_data["access_token"]
+
+                except Exception as e:
+                    if attempt == 2:
+                        raise create_error(
+                            ErrorCode.TRANSPORT_MCP_AUTH_FAILED,
+                            f"OAuth token refresh failed after 3 attempts: {e}",
+                            "Check OAuth configuration and network connectivity",
+                            provider_id=self.provider.id,
+                        ) from e
+                    await asyncio.sleep(10 * (attempt + 1))  # 10s, 20s, 30s retry
+
+        # Initiate PKCE flow if configured
+        auth_url = oauth_config.get("authorization_url")
+        if auth_url and oauth_config.get("client_id"):
+            raise create_error(
+                ErrorCode.TRANSPORT_MCP_AUTH_FAILED,
+                "No valid token available. Run OAuth PKCE flow manually.",
+                f"Visit {auth_url} to authorize, then save tokens",
+                provider_id=self.provider.id,
+            )
+
+        raise create_error(
+            ErrorCode.TRANSPORT_MCP_AUTH_FAILED,
+            "OAuth not configured for this provider",
+            "Add oauth configuration to provider file",
+            provider_id=self.provider.id,
+        )
 
     async def _rate_limit(self) -> None:
         """Enforce per-provider rate limit."""

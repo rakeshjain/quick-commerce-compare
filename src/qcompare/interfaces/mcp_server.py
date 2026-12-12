@@ -91,11 +91,12 @@ async def _list_tools(
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "query": {"type": "string", "description": "Product search query"},
-                    "pincode": {"type": "string", "description": "6-digit Indian pincode"},
+                    "query": {"type": "string", "description": "Product search query (e.g., 'Amul milk 1L')"},
+                    "pincode": {"type": "string", "description": "6-digit Indian pincode", "pattern": "^[1-9][0-9]{5}$"},
                     "provider_ids": {"type": "array", "items": {"type": "string"}, "description": "Optional provider IDs to search"},
                 },
                 "required": ["query", "pincode"],
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -109,21 +110,23 @@ async def _list_tools(
                         "items": {
                             "type": "object",
                             "properties": {
-                                "name": {"type": "string"},
-                                "brand": {"type": "string"},
-                                "size": {"type": "string"},
-                                "quantity": {"type": "integer", "minimum": 1},
-                                "category": {"type": "string"},
-                                "notes": {"type": "string"},
-                                "brand_strict": {"type": "boolean"},
+                                "name": {"type": "string", "description": "Product name (required)"},
+                                "brand": {"type": "string", "description": "Brand name (optional)"},
+                                "size": {"type": "string", "description": "Size/pack specification (e.g., '1L', '500g', '6pcs')"},
+                                "quantity": {"type": "integer", "minimum": 1, "default": 1, "description": "Quantity needed"},
+                                "category": {"type": "string", "description": "Category hint (e.g., 'dairy', 'snacks')"},
+                                "notes": {"type": "string", "description": "User notes"},
+                                "brand_strict": {"type": "boolean", "default": False, "description": "Only match this exact brand"},
                             },
                             "required": ["name"],
+                            "additionalProperties": False,
                         },
                     },
                     "location": {"type": "string", "description": "Location name (optional, uses default)"},
                     "provider_ids": {"type": "array", "items": {"type": "string"}, "description": "Optional provider IDs to compare"},
                 },
                 "required": ["items"],
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -137,20 +140,22 @@ async def _list_tools(
                         "items": {
                             "type": "object",
                             "properties": {
-                                "name": {"type": "string"},
-                                "brand": {"type": "string"},
-                                "size": {"type": "string"},
-                                "quantity": {"type": "integer", "minimum": 1},
+                                "name": {"type": "string", "description": "Product name (required)"},
+                                "brand": {"type": "string", "description": "Brand name (optional)"},
+                                "size": {"type": "string", "description": "Size/pack specification (e.g., '1L', '500g', '6pcs')"},
+                                "quantity": {"type": "integer", "minimum": 1, "default": 1, "description": "Quantity needed"},
                             },
                             "required": ["name"],
+                            "additionalProperties": False,
                         },
                     },
                     "location": {"type": "string", "description": "Location name (optional)"},
-                    "provider_ids": {"type": "array", "items": {"type": "string"}},
-                    "threshold": {"type": "number", "description": "Savings threshold % for split recommendation", "default": 10.0},
-                    "max_providers": {"type": "integer", "description": "Max providers in split plan", "default": 3},
+                    "provider_ids": {"type": "array", "items": {"type": "string"}, "description": "Optional provider IDs to compare"},
+                    "threshold": {"type": "number", "minimum": 0, "description": "Savings threshold % for split recommendation", "default": 10.0},
+                    "max_providers": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Max providers in split plan", "default": 3},
                 },
                 "required": ["items"],
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -159,11 +164,12 @@ async def _list_tools(
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "plan_id": {"type": "string", "description": "Approved plan ID"},
-                    "location": {"type": "string", "description": "Override location (optional)"},
-                    "approve": {"type": "boolean", "description": "Approve plan before applying", "default": False},
+                    "plan_id": {"type": "string", "description": "Approved plan ID (8-char hash)"},
+                    "location": {"type": "string", "description": "Override location name (optional)"},
+                    "approve": {"type": "boolean", "default": False, "description": "Approve plan before applying"},
                 },
                 "required": ["plan_id"],
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -172,8 +178,9 @@ async def _list_tools(
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "provider_ids": {"type": "array", "items": {"type": "string"}},
+                    "provider_ids": {"type": "array", "items": {"type": "string"}, "description": "Optional provider IDs to query"},
                 },
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -185,6 +192,7 @@ async def _list_tools(
                     "file_path": {"type": "string", "description": "Path to provider YAML file"},
                 },
                 "required": ["file_path"],
+                "additionalProperties": False,
             },
         ),
         Tool(
@@ -193,9 +201,10 @@ async def _list_tools(
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "provider_id": {"type": "string", "description": "Provider ID to test"},
+                    "provider_id": {"type": "string", "description": "Provider ID to test", "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$"},
                 },
                 "required": ["provider_id"],
+                "additionalProperties": False,
             },
         ),
     ]

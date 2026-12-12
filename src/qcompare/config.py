@@ -6,6 +6,8 @@ Loads user config from ~/.config/qcompare/config.yaml including:
 - Product equivalences (matches.yaml)
 """
 
+import json
+import logging
 import os
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,68 @@ from qcompare.core.models import (
     Preference,
     ProductEquivalence,
 )
+
+CONFIG_DIR = Path.home() / ".config" / "qcompare"
+LOG_FILE = CONFIG_DIR / "qcompare.log"
+
+
+def setup_logging() -> logging.Logger:
+    """Configure structured JSON logging to ~/.config/qcompare/qcompare.log."""
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    os.chmod(CONFIG_DIR, 0o700)
+
+    logger = logging.getLogger("qcompare")
+    logger.setLevel(logging.INFO)
+
+    # Clear existing handlers
+    logger.handlers.clear()
+
+    # File handler with JSON formatting
+    file_handler = logging.FileHandler(LOG_FILE)
+    file_handler.setLevel(logging.INFO)
+
+    class JSONFormatter(logging.Formatter):
+        def format(self, record: logging.LogRecord) -> str:
+            log_data = {
+                "timestamp": self.formatTime(record),
+                "level": record.levelname,
+                "logger": record.name,
+                "message": record.getMessage(),
+                "module": record.module,
+                "function": record.funcName,
+                "line": record.lineno,
+            }
+            if record.exc_info:
+                log_data["exception"] = self.formatException(record.exc_info)
+            if hasattr(record, "extra_data"):
+                log_data["extra"] = record.extra_data
+            return json.dumps(log_data)
+
+    file_handler.setFormatter(JSONFormatter())
+    logger.addHandler(file_handler)
+
+    # Prevent propagation to root logger
+    logger.propagate = False
+
+    return logger
+
+
+LOGGER = setup_logging()
+
+
+def log_operation(operation: str, **kwargs) -> None:
+    """Log an operation with structured data."""
+    LOGGER.info(operation, extra={"extra_data": kwargs})
+
+
+def log_error(operation: str, error: Exception, **kwargs) -> None:
+    """Log an error with structured data."""
+    LOGGER.error(f"{operation}: {error}", exc_info=error, extra={"extra_data": kwargs})
+
+
+def log_warning(operation: str, message: str, **kwargs) -> None:
+    """Log a warning with structured data."""
+    LOGGER.warning(f"{operation}: {message}", extra={"extra_data": kwargs})
 
 CONFIG_DIR = Path.home() / ".config" / "qcompare"
 CONFIG_FILE = CONFIG_DIR / "config.yaml"
@@ -73,6 +137,8 @@ def create_default_config() -> dict[str, Any]:
             "brand_strictness": {},
             "default_location": None,
             "currency": "INR",
+            "currency_override": None,
+            "price_drift_threshold": 10.0,
         },
     }
 

@@ -8,11 +8,12 @@ import asyncio
 from datetime import datetime
 from typing import Any
 
-from qcompare.config import load_preferences
+from qcompare.config import load_preferences, log_operation, log_warning
 from qcompare.core.fees import FeeCalculator
 from qcompare.core.matching import ProductMatcher
 from qcompare.core.models import (
     Basket,
+    Currency,
     GroceryItem,
     Location,
     MatchConfidence,
@@ -145,9 +146,21 @@ class ComparisonOrchestrator:
                     )
                     quotes.append(quote)
 
-            # Calculate fees
+            # Calculate fees with currency conversion if needed
             subtotal = sum(q.total_price for q in quotes)
-            fees = self.fee_calculator.calculate(provider, subtotal)
+            target_currency = self.preferences.currency_override
+            fees = self.fee_calculator.calculate(provider, subtotal, target_currency)
+
+            # Convert item prices to target currency for comparison
+            if target_currency and target_currency != provider.currency:
+                for quote in quotes:
+                    quote.unit_price = self.fee_calculator.convert_amount(
+                        quote.unit_price, provider.currency, target_currency
+                    )
+                    quote.total_price = self.fee_calculator.convert_amount(
+                        quote.total_price, provider.currency, target_currency
+                    )
+                    quote.currency = target_currency
 
             basket = Basket(
                 provider_id=provider.id,
@@ -244,13 +257,32 @@ class ComparisonOrchestrator:
         return results
 
     def enforce_provenance(self, baskets: list[Basket]) -> list[Basket]:
-        """Reject any PriceQuotes without provenance (fetched_at, provider_id)."""
+        """Reject any PriceQuotes without provenance (fetched_at, provider_id).
+
+        Also checks for clock skew - future timestamps >5 min ahead are flagged.
+        """
+        from datetime import datetime, timedelta
+        now = datetime.utcnow()
+        max_future = timedelta(minutes=5)
+
         for basket in baskets:
             valid_items = []
             for item in basket.items:
-                if item.fetched_at and item.provider_id:
-                    valid_items.append(item)
-                # Silently drop items without provenance
+                if not item.fetched_at or not item.provider_id:
+                    # Silently drop items without provenance
+                    continue
+
+                # Check for clock skew - future timestamp >5 min ahead
+                if item.fetched_at > now + max_future:
+                    log_warning("clock_skew_detected", provider_id=item.provider_id,
+                                item=item.item_name,
+                                fetched_at=item.fetched_at.isoformat(),
+                                now=now.isoformat(),
+                                skew_minutes=(item.fetched_at - now).total_seconds() / 60)
+                    # Still include the item but it's flagged
+
+                valid_items.append(item)
+
             basket.items = valid_items
             if basket.fees:
                 basket.fees.subtotal = sum(i.total_price for i in valid_items)

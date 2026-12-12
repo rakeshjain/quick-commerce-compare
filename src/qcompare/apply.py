@@ -4,11 +4,13 @@ Executes approved plans by adding items to provider carts,
 re-verifying prices, and reporting final totals with price drift.
 """
 
+import asyncio
 import contextlib
 from dataclasses import dataclass
 from typing import Any
 
-from qcompare.config import load_plan, save_plan
+from qcompare.config import load_plan, load_preferences, save_plan
+from qcompare.config import log_operation, log_error, log_warning
 from qcompare.core.fees import FeeCalculator
 from qcompare.core.models import (
     Basket,
@@ -63,6 +65,7 @@ class ApplyEngine:
         self.provider_loader = provider_loader or ProviderLoader()
         self.fee_calculator = fee_calculator or FeeCalculator()
         self.unit_normalizer = unit_normalizer or UnitNormalizer()
+        self.preferences = load_preferences()
 
     def _create_driver(self, provider: Provider):
         """Create appropriate driver for provider transport."""
@@ -87,6 +90,7 @@ class ApplyEngine:
     ) -> ApplyResult:
         """Apply plan items to a single provider's cart."""
         if not can_set_cart(provider):
+            log_operation("apply_skipped_no_cart", provider_id=provider.id)
             return ApplyResult(
                 provider_id=provider.id,
                 success=False,
@@ -105,74 +109,115 @@ class ApplyEngine:
         items_added = []
         items_failed = []
         price_drift_records = []
+        drift_threshold = self.preferences.price_drift_threshold
 
         try:
             async with driver:
-                # Read existing cart if replace mode
+                # Read existing cart for duplicate detection
                 existing_items = {}
-                if provider.cart_mode == CartMode.REPLACE:
-                    try:
-                        cart = await driver.get_cart()
-                        for item in cart.get("items", []):
-                            existing_items[item.get("name", "").lower()] = item
-                    except Exception:
-                        pass  # Continue with empty cart
+                try:
+                    cart = await driver.get_cart()
+                    for item in cart.get("items", []):
+                        existing_items[item.get("name", "").lower()] = item
+                        # Also index by product_id if available
+                        if item.get("product_id"):
+                            existing_items[item.get("product_id")] = item
+                except Exception:
+                    pass  # Continue with empty cart
 
                 # Process each item in plan
                 for quote in plan_basket.items:
-                    try:
-                        # Re-verify price at apply time
-                        search_results = await driver.search_products(quote.matched_product_name, location.pincode)
-                        matched_product = next(
-                            (p for p in search_results if p.get("id") == quote.matched_product_id),
-                            None,
-                        )
+                    # Check for duplicates before adding
+                    if await self._is_duplicate(driver, provider, quote, existing_items):
+                        log_operation("apply_skip_duplicate", provider_id=provider.id, item=quote.item_name)
+                        items_added.append(f"{quote.item_name} (already in cart)")
+                        continue
 
-                        current_price = None
-                        if matched_product:
-                            current_price = float(matched_product.get("price", 0))
+                    # Retry logic for concurrent modification handling
+                    max_retries = 3
+                    for attempt in range(max_retries):
+                        try:
+                            # Re-read cart in REPLACE mode before each operation
+                            if provider.cart_mode == CartMode.REPLACE:
+                                try:
+                                    cart = await driver.get_cart()
+                                    existing_items = {}
+                                    for item in cart.get("items", []):
+                                        existing_items[item.get("name", "").lower()] = item
+                                        if item.get("product_id"):
+                                            existing_items[item.get("product_id")] = item
+                                except Exception:
+                                    pass
 
-                        # Check price drift
-                        if current_price is not None:
-                            normalized = self.unit_normalizer.normalize(matched_product.get("size", ""))
-                            if normalized and normalized.amount > 0:
-                                current_unit_price = current_price / normalized.amount
-                                drift_percent = abs(current_unit_price - quote.unit_price) / quote.unit_price * 100
+                            # Re-verify price at apply time
+                            search_results = await driver.search_products(quote.matched_product_name, location.pincode)
+                            matched_product = next(
+                                (p for p in search_results if p.get("id") == quote.matched_product_id),
+                                None,
+                            )
 
-                                drift_record = PriceDriftRecord(
-                                    item_name=quote.item_name,
-                                    provider_id=provider.id,
-                                    planned_unit_price=quote.unit_price,
-                                    actual_unit_price=current_unit_price,
-                                    drift_percent=drift_percent,
-                                    drift_flag=drift_percent > 10.0,
-                                )
-                                price_drift_records.append(drift_record)
+                            current_price = None
+                            if matched_product:
+                                current_price = float(matched_product.get("price", 0))
 
-                        # Add to cart
-                        cart_item = {
-                            "product_id": quote.matched_product_id,
-                            "name": quote.matched_product_name,
-                            "quantity": quote.quantity,
-                        }
+                            # Check price drift
+                            if current_price is not None:
+                                normalized = self.unit_normalizer.normalize(matched_product.get("size", ""))
+                                if normalized and normalized.amount > 0:
+                                    current_unit_price = current_price / normalized.amount
+                                    drift_percent = abs(current_unit_price - quote.unit_price) / quote.unit_price * 100
 
-                        # Determine mode: replace merges with existing
-                        mode = provider.cart_mode.value
-                        await driver.set_cart([cart_item], mode=mode)
-                        items_added.append(quote.item_name)
+                                    drift_record = PriceDriftRecord(
+                                        item_name=quote.item_name,
+                                        provider_id=provider.id,
+                                        planned_unit_price=quote.unit_price,
+                                        actual_unit_price=current_unit_price,
+                                        drift_percent=drift_percent,
+                                        drift_flag=drift_percent > drift_threshold,
+                                    )
+                                    price_drift_records.append(drift_record)
 
-                    except Exception as e:
-                        error_msg = str(e)
-                        if "login" in error_msg.lower() or "auth" in error_msg.lower() or "token" in error_msg.lower():
-                            raise login_expired(provider.id) from e
-                        elif "rate" in error_msg.lower():
-                            raise create_error(
-                                ErrorCode.RATE_LIMIT_EXCEEDED,
-                                f"Rate limited by provider '{provider.id}'",
-                                "Wait before retrying",
-                                provider_id=provider.id,
-                            ) from e
-                        items_failed.append({"item": quote.item_name, "error": error_msg})
+                                    if drift_record.drift_flag:
+                                        log_warning("price_drift_detected", f"Price drift detected for {quote.item_name}",
+                                                    provider_id=provider.id, item=quote.item_name, drift_percent=drift_percent)
+
+                            # Add to cart
+                            cart_item = {
+                                "product_id": quote.matched_product_id,
+                                "name": quote.matched_product_name,
+                                "quantity": quote.quantity,
+                            }
+
+                            # Determine mode: replace merges with existing
+                            mode = provider.cart_mode.value
+                            await driver.set_cart([cart_item], mode=mode)
+                            items_added.append(quote.item_name)
+                            log_operation("apply_item_added", provider_id=provider.id, item=quote.item_name)
+                            break  # Success, exit retry loop
+
+                        except Exception as e:
+                            error_msg = str(e)
+                            if attempt == max_retries - 1:
+                                # Last attempt, handle error
+                                if "login" in error_msg.lower() or "auth" in error_msg.lower() or "token" in error_msg.lower():
+                                    raise login_expired(provider.id) from e
+                                elif "rate" in error_msg.lower():
+                                    raise create_error(
+                                        ErrorCode.RATE_LIMIT_EXCEEDED,
+                                        f"Rate limited by provider '{provider.id}'",
+                                        "Wait before retrying",
+                                        provider_id=provider.id,
+                                    ) from e
+                                elif "conflict" in error_msg.lower() or "concurrent" in error_msg.lower():
+                                    # Retry on conflict
+                                    if attempt < max_retries - 1:
+                                        await asyncio.sleep(2 ** attempt)  # Exponential backoff
+                                        continue
+                                items_failed.append({"item": quote.item_name, "error": error_msg})
+                                log_error("apply_item_failed", e, provider_id=provider.id, item=quote.item_name)
+                            else:
+                                # Retry with backoff
+                                await asyncio.sleep(2 ** attempt)
 
                 # Read final cart
                 final_cart = None
@@ -188,6 +233,8 @@ class ApplyEngine:
                         if name not in final_names:
                             displaced.append(name)
 
+                log_operation("apply_provider_complete", provider_id=provider.id,
+                              success=len(items_failed) == 0, items_added=len(items_added), items_failed=len(items_failed))
                 return ApplyResult(
                     provider_id=provider.id,
                     success=len(items_failed) == 0,
@@ -201,6 +248,7 @@ class ApplyEngine:
         except ApplyError:
             raise
         except Exception as e:
+            log_error("apply_provider_failed", e, provider_id=provider.id)
             return ApplyResult(
                 provider_id=provider.id,
                 success=False,
@@ -209,6 +257,27 @@ class ApplyEngine:
                 price_drift_records=price_drift_records,
                 error=provider_down(provider.id),
             )
+
+    async def _is_duplicate(self, driver, provider: Provider, quote, existing_items: dict) -> bool:
+        """Check if item already exists in cart using product_id then fuzzy name match."""
+        # Check by product_id first
+        if quote.matched_product_id and quote.matched_product_id in existing_items:
+            return True
+
+        # Fuzzy name match using rapidfuzz
+        try:
+            from rapidfuzz import fuzz
+            for existing_name in existing_items:
+                if isinstance(existing_name, str) and not existing_name.startswith("product_id:"):
+                    if fuzz.ratio(quote.matched_product_name.lower(), existing_name.lower()) > 85:
+                        return True
+        except ImportError:
+            # Fallback to simple substring match
+            for existing_name in existing_items:
+                if isinstance(existing_name, str) and not existing_name.startswith("product_id:"):
+                    if quote.matched_product_name.lower() in existing_name.lower() or existing_name.lower() in quote.matched_product_name.lower():
+                        return True
+        return False
 
     async def apply_plan(
         self,

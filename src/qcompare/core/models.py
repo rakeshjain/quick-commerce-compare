@@ -292,6 +292,8 @@ class Preference(BaseModel):
     brand_strictness: dict[str, bool] = Field(default_factory=dict, description="Per-item brand strictness")
     default_location: str | None = None
     currency: Currency = Currency.INR
+    currency_override: Currency | None = Field(None, description="Force all prices to this currency for comparison")
+    price_drift_threshold: float = Field(10.0, ge=0, description="Price drift % threshold to flag at apply time")
 
 
 class PriceDriftRecord(BaseModel):

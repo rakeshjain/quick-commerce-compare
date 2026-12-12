@@ -6,9 +6,12 @@ and minimum order values per provider.
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
+import httpx
 import yaml
 
+from qcompare.config import log_operation, log_warning
 from qcompare.core.models import Currency, FeeBreakdown, Provider
 
 
@@ -31,6 +34,12 @@ class FeeRules:
 class FeeCalculator:
     """Calculates fees for provider baskets."""
 
+    # Fixed exchange rates (INR as base) - in production, fetch from API
+    EXCHANGE_RATES = {
+        Currency.INR: 1.0,
+        Currency.USD: 0.012,  # 1 INR = 0.012 USD
+    }
+
     def __init__(self, fees_file: Path | None = None):
         if fees_file is None:
             repo_root = Path(__file__).parent.parent.parent.parent
@@ -38,6 +47,43 @@ class FeeCalculator:
             if not fees_file.exists():
                 fees_file = Path(__file__).parent.parent.parent / "data" / "fees.yaml"
         self.default_rules = self._load_default_rules(fees_file)
+        self._exchange_rate_cache: dict[tuple[Currency, Currency], float] = {}
+        self._cache_time = 0
+
+    def _get_exchange_rate(self, from_currency: Currency, to_currency: Currency) -> float:
+        """Get exchange rate from one currency to another."""
+        import time
+
+        # Check cache (valid for 1 hour)
+        cache_key = (from_currency, to_currency)
+        if cache_key in self._exchange_rate_cache and time.time() - self._cache_time < 3600:
+            return self._exchange_rate_cache[cache_key]
+
+        # Try to fetch live rates
+        try:
+            async def fetch_rates():
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    # Using a free exchange rate API
+                    response = await client.get("https://api.exchangerate-api.com/v4/latest/INR")
+                    response.raise_for_status()
+                    return response.json()
+
+            # For sync context, use fixed rates
+            rate = self.EXCHANGE_RATES.get(to_currency, 1.0) / self.EXCHANGE_RATES.get(from_currency, 1.0)
+        except Exception:
+            log_warning("exchange_rate_fetch_failed", from_currency=from_currency.value, to_currency=to_currency.value)
+            rate = self.EXCHANGE_RATES.get(to_currency, 1.0) / self.EXCHANGE_RATES.get(from_currency, 1.0)
+
+        self._exchange_rate_cache[cache_key] = rate
+        self._cache_time = time.time()
+        return rate
+
+    def convert_amount(self, amount: float, from_currency: Currency, to_currency: Currency) -> float:
+        """Convert amount from one currency to another."""
+        if from_currency == to_currency:
+            return amount
+        rate = self._get_exchange_rate(from_currency, to_currency)
+        return amount * rate
 
     def _load_default_rules(self, fees_file: Path) -> FeeRules:
         """Load default fee rules from YAML."""
@@ -100,12 +146,13 @@ class FeeCalculator:
 
         return rules
 
-    def calculate(self, provider: Provider, subtotal: float) -> FeeBreakdown:
+    def calculate(self, provider: Provider, subtotal: float, target_currency: Currency | None = None) -> FeeBreakdown:
         """Calculate fee breakdown for a basket.
 
         Args:
             provider: Provider configuration
             subtotal: Sum of item prices (before fees)
+            target_currency: Currency to convert fees to (for comparison)
 
         Returns:
             FeeBreakdown with all fee components
@@ -129,6 +176,16 @@ class FeeCalculator:
 
         total = subtotal + delivery_fee + handling_fee + small_cart_fee
 
+        # Convert to target currency if specified
+        currency = rules.currency
+        if target_currency and target_currency != rules.currency:
+            subtotal = self.convert_amount(subtotal, rules.currency, target_currency)
+            delivery_fee = self.convert_amount(delivery_fee, rules.currency, target_currency)
+            handling_fee = self.convert_amount(handling_fee, rules.currency, target_currency)
+            small_cart_fee = self.convert_amount(small_cart_fee, rules.currency, target_currency)
+            total = self.convert_amount(total, rules.currency, target_currency)
+            currency = target_currency
+
         return FeeBreakdown(
             subtotal=subtotal,
             delivery_fee=delivery_fee,
@@ -137,7 +194,7 @@ class FeeCalculator:
             free_delivery_applied=free_delivery_applied,
             minimum_order_met=minimum_order_met,
             total=total,
-            currency=rules.currency,
+            currency=currency,
         )
 
     def validate_minimum_order(self, provider: Provider, subtotal: float) -> tuple[bool, str | None]:

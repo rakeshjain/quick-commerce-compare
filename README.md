@@ -12,17 +12,14 @@ Compare grocery prices across Indian quick-commerce providers and fill provider 
 - **Preferences**: Brand strictness, product equivalences, savings thresholds
 - **Agent-First**: CLI with `--json` output + MCP server for AI agents
 
-## Installation
-
-```bash
-pip install qcompare
-# or
-uv pip install qcompare
-```
-
 ## Quick Start
 
 ```bash
+# Install
+pip install qcompare
+# or
+uv pip install qcompare
+
 # Add a location
 qcompare locations add home --pincode 110001 --address "123 Main St, Delhi" --default
 
@@ -38,10 +35,43 @@ qcompare apply <plan-id>
 
 ## Architecture
 
-- **Core**: Generic logic for units, matching, fees, planning
-- **Registry**: Provider loading, validation, capability checking
-- **Drivers**: Transport-specific communication (MCP, HTTP, Browser, CLI)
-- **Interfaces**: CLI (Typer) + MCP stdio server
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   CLI /     │────▶│  Comparison │────▶│    Plan     │
+│   MCP Agent │     │  Orchestrator│     │  Generator  │
+└─────────────┘     └──────┬──────┘     └──────┬──────┘
+                           │                   │
+                    ┌──────▼──────┐     ┌──────▼──────┐
+                    │  Provider   │     │  Apply      │
+                    │  Registry   │     │  Engine     │
+                    └──────┬──────┘     └──────┬──────┘
+                           │                   │
+              ┌────────────┼────────────┐      │
+              ▼            ▼            ▼      ▼
+         ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+         │  HTTP   │ │  MCP    │ │ Browser │ │  CLI    │
+         │ Driver  │ │ Driver  │ │ Driver  │ │ Driver  │
+         └─────────┘ └─────────┘ └─────────┘ └─────────┘
+```
+
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [Getting Started](docs/GETTING_STARTED.md) | Installation, configuration, first run |
+| [Configuration](docs/CONFIGURATION.md) | All config files, env vars, flags |
+| [Architecture](docs/ARCHITECTURE.md) | System design, components, data flow |
+| [Data Model](docs/DATA_MODEL.md) | Schemas, entities, relationships |
+| [API Reference](docs/API_REFERENCE.md) | CLI commands, MCP tools, public functions |
+| [Development Guide](docs/DEVELOPMENT_GUIDE.md) | Workflow, conventions, adding features |
+| [Testing](docs/TESTING.md) | Test strategy, running tests, fixtures |
+| [Deployment](docs/DEPLOYMENT.md) | Build, CI/CD, release process |
+| [Security](docs/SECURITY.md) | Auth, secrets, threat model |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common errors and fixes |
+| [Project Structure](docs/PROJECT_STRUCTURE.md) | Directory tree with responsibilities |
+| [Dependencies](docs/DEPENDENCIES.md) | Major dependencies and rationale |
+| [Glossary](docs/GLOSSARY.md) | Domain terms and jargon |
+| [Decisions](docs/DECISIONS/) | Architectural decision records |
 
 ## Provider Files
 
@@ -49,7 +79,9 @@ Providers are configured via YAML files in:
 - `providers/` (bundled examples)
 - `~/.config/qcompare/providers/` (user providers)
 
-See `providers/fake.yaml` for a complete example.
+See [Provider Authoring Guide](docs/provider-authoring.md) for complete details.
+
+Example: `providers/fake.yaml`
 
 ## Configuration
 
