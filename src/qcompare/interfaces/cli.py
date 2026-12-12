@@ -59,6 +59,85 @@ def print_error(error: ApplyError) -> None:
 
 
 # ============================================================================
+# Shared Helpers
+# ============================================================================
+
+def _parse_grocery_items(
+    item: list[str],
+    brand: list[str],
+    size: list[str],
+    quantity: list[int],
+) -> list[GroceryItem]:
+    """Parse grocery items from CLI arguments."""
+    items = []
+    for i, item_str in enumerate(item):
+        parts = item_str.split()
+        name = parts[0] if parts else ""
+        item_brand = brand[i] if i < len(brand) else None
+        item_size = size[i] if i < len(size) else None
+        item_qty = quantity[i] if i < len(quantity) else 1
+
+        items.append(GroceryItem(
+            name=name,
+            brand=item_brand,
+            size=item_size,
+            quantity=item_qty,
+        ))
+    return items
+
+
+def _read_items_from_stdin() -> list[GroceryItem]:
+    """Read grocery items from stdin JSON."""
+    import sys
+    stdin_data = sys.stdin.read().strip()
+    if not stdin_data:
+        return []
+    try:
+        data = json.loads(stdin_data)
+        return [GroceryItem(**item_data) for item_data in data.get("items", [])]
+    except json.JSONDecodeError:
+        return []
+
+
+def _get_items_or_exit(
+    item: list[str],
+    brand: list[str],
+    size: list[str],
+    quantity: list[int],
+) -> list[GroceryItem]:
+    """Get items from args or stdin, exit if empty."""
+    items = _parse_grocery_items(item, brand, size, quantity)
+    if not items:
+        items = _read_items_from_stdin()
+    if not items:
+        print_error(ApplyError(
+            error_code=ErrorCode.VALIDATION_EMPTY_GROCERY_LIST,
+            message="No items provided",
+            remediation="Use --item or provide JSON via stdin",
+        ))
+        raise typer.Exit(1)
+    return items
+
+
+def _get_location_or_exit(location: str | None) -> Location:
+    """Get location from name or default, exit if not found."""
+    loc = get_location(location) if location else get_default_location()
+    if not loc:
+        print_error(ApplyError(
+            error_code=ErrorCode.VALIDATION_INVALID_LOCATION,
+            message="No location configured" if not location else f"Location '{location}' not found",
+            remediation="Run 'qcompare locations add' to add a location",
+        ))
+        raise typer.Exit(1)
+    return loc
+
+
+async def _run_comparison(items: list[GroceryItem], location: Location, provider_ids: list[str] | None):
+    """Run price comparison and return baskets."""
+    return await compare_prices(items, location, provider_ids if provider_ids else None)
+
+
+# ============================================================================
 # Compare Command
 # ============================================================================
 
@@ -74,75 +153,21 @@ def compare(
 ):
     """Compare prices across providers for a grocery list."""
 
-    # Parse items
-    items = []
-    for i, item_str in enumerate(item):
-        parts = item_str.split()
-        name = parts[0] if parts else ""
-        item_brand = brand[i] if i < len(brand) else None
-        item_size = size[i] if i < len(size) else None
-        item_qty = quantity[i] if i < len(quantity) else 1
+    items = _get_items_or_exit(item, brand, size, quantity)
+    loc = _get_location_or_exit(location)
 
-        items.append(GroceryItem(
-            name=name,
-            brand=item_brand,
-            size=item_size,
-            quantity=item_qty,
-        ))
-
-    # Read from stdin if no items provided
-    if not items:
-        import sys
-        stdin_data = sys.stdin.read().strip()
-        if stdin_data:
-            try:
-                data = json.loads(stdin_data)
-                for item_data in data.get("items", []):
-                    items.append(GroceryItem(**item_data))
-            except json.JSONDecodeError:
-                pass
-
-    if not items:
-        print_error(ApplyError(
-            error_code=ErrorCode.VALIDATION_EMPTY_GROCERY_LIST,
-            message="No items provided",
-            remediation="Use --item or provide JSON via stdin",
-        ))
-        raise typer.Exit(1)
-
-    # Get location
-    loc = None
-    if location:
-        loc = get_location(location)
-        if not loc:
-            print_error(ApplyError(
-                error_code=ErrorCode.VALIDATION_INVALID_LOCATION,
-                message=f"Location '{location}' not found",
-                remediation=f"Run 'qcompare locations add {location} --pincode <pincode>'",
-            ))
-            raise typer.Exit(1)
-    else:
-        loc = get_default_location()
-        if not loc:
-            print_error(ApplyError(
-                error_code=ErrorCode.VALIDATION_INVALID_LOCATION,
-                message="No default location set",
-                remediation="Run 'qcompare locations add' to add a location",
-            ))
-            raise typer.Exit(1)
-
-    # Run comparison
-    async def run_compare():
-        return await compare_prices(items, loc, provider if provider else None)
-
-    baskets = asyncio.run(run_compare())
+    baskets = asyncio.run(_run_comparison(items, loc, provider if provider else None))
 
     if json_output:
         print_json([b.model_dump(mode="json") for b in baskets])
         return
 
-    # Display results
-    console.print(f"\n[bold]Price Comparison for {loc.name} ({loc.pincode})[/bold]\n")
+    _print_comparison_results(baskets, loc)
+
+
+def _print_comparison_results(baskets: list, location: Location) -> None:
+    """Print comparison results in table format."""
+    console.print(f"\n[bold]Price Comparison for {location.name} ({location.pincode})[/bold]\n")
 
     for basket in baskets:
         if not basket.serviceable:
@@ -200,58 +225,13 @@ def plan(
 ):
     """Generate and optionally approve shopping plans."""
 
-    # Cleanup old plans on every plan run
     cleanup_old_plans(7)
 
-    # Parse items (same as compare)
-    items = []
-    for i, item_str in enumerate(item):
-        parts = item_str.split()
-        name = parts[0] if parts else ""
-        item_brand = brand[i] if i < len(brand) else None
-        item_size = size[i] if i < len(size) else None
-        item_qty = quantity[i] if i < len(quantity) else 1
-        items.append(GroceryItem(name=name, brand=item_brand, size=item_size, quantity=item_qty))
+    items = _get_items_or_exit(item, brand, size, quantity)
+    loc = _get_location_or_exit(location)
 
-    if not items:
-        import sys
-        stdin_data = sys.stdin.read().strip()
-        if stdin_data:
-            try:
-                data = json.loads(stdin_data)
-                for item_data in data.get("items", []):
-                    items.append(GroceryItem(**item_data))
-            except json.JSONDecodeError:
-                pass
+    baskets = asyncio.run(_run_comparison(items, loc, provider if provider else None))
 
-    if not items:
-        print_error(ApplyError(
-            error_code=ErrorCode.VALIDATION_EMPTY_GROCERY_LIST,
-            message="No items provided",
-            remediation="Use --item or provide JSON via stdin",
-        ))
-        raise typer.Exit(1)
-
-    # Get location
-    loc = None
-    loc = get_location(location) if location else get_default_location()
-
-    if not loc:
-        print_error(ApplyError(
-            error_code=ErrorCode.VALIDATION_INVALID_LOCATION,
-            message="No location configured",
-            remediation="Run 'qcompare locations add' to add a location",
-        ))
-        raise typer.Exit(1)
-
-    # Run comparison
-    async def run():
-        baskets = await compare_prices(items, loc, provider if provider else None)
-        return baskets
-
-    baskets = asyncio.run(run())
-
-    # Generate plans with custom preferences
     prefs = load_preferences()
     prefs.split_savings_threshold = threshold
     prefs.max_providers_per_basket = max_providers
@@ -267,8 +247,12 @@ def plan(
         print_json([p.model_dump(mode="json") for p in plans])
         return
 
-    # Display plans
-    console.print(f"\n[bold]Shopping Plans for {loc.name}[/bold]\n")
+    _print_plans(plans, loc, approve)
+
+
+def _print_plans(plans: list, location: Location, approve: bool) -> None:
+    """Print plans and optionally approve the recommended one."""
+    console.print(f"\n[bold]Shopping Plans for {location.name}[/bold]\n")
 
     for plan in plans:
         rec_marker = " ⭐ RECOMMENDED" if plan.recommended else ""

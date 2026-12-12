@@ -69,118 +69,135 @@ class ComparisonOrchestrator:
     ) -> Basket:
         """Search a single provider for all items."""
         if not can_search(provider):
-            return Basket(
-                provider_id=provider.id,
-                provider_name=provider.display_name,
-                serviceable=False,
-                serviceability_notes="Provider does not support search capability",
-            )
+            return self._create_unavailable_basket(provider, "Provider does not support search capability")
 
-        # Check serviceability
         if not provider.serves_pincode(location.pincode):
-            return Basket(
-                provider_id=provider.id,
-                provider_name=provider.display_name,
-                serviceable=False,
-                serviceability_notes=f"Provider does not serve pincode {location.pincode}",
-            )
+            return self._create_unavailable_basket(provider, f"Provider does not serve pincode {location.pincode}")
 
-        # Check for per-provider address override
         provider_address = location.provider_addresses.get(provider.id, location.address)
-
         driver = await self._create_driver(provider)
         quotes = []
 
         try:
             async with driver:
                 for item in items:
-                    # Search for product
-                    search_query = item.display_name()
-                    results = await driver.search_products(search_query, location.pincode, provider_address)
+                    quote = await self._search_and_match_item(driver, item, location.pincode, provider_address, provider)
+                    if quote:
+                        quotes.append(quote)
 
-                    if not results:
-                        continue
-
-                    # Match to product
-                    match = self.product_matcher.match(item, provider.id, results)
-                    if not match or match.confidence == MatchConfidence.NO_MATCH:
-                        continue
-
-                    # Find matched product data
-                    matched_product = next(
-                        (p for p in results if p.get("id") == match.product_id),
-                        None,
-                    )
-                    if not matched_product:
-                        continue
-
-                    # Extract price and size
-                    price = float(matched_product.get("price", 0))
-                    size = matched_product.get("size", item.size)
-
-                    # Normalize unit and calculate unit price
-                    normalized = self.unit_normalizer.normalize(size)
-                    if not normalized:
-                        continue
-
-                    unit_price = self.unit_normalizer.unit_price(price, size)
-                    if unit_price is None:
-                        continue
-
-                    # Create price quote
-                    quote = PriceQuote(
-                        provider_id=provider.id,
-                        item_name=item.name,
-                        matched_product_id=match.product_id,
-                        matched_product_name=match.product_name,
-                        unit_price=unit_price,
-                        normalized_unit=normalized,
-                        total_price=unit_price * normalized.amount * item.quantity,
-                        quantity=item.quantity,
-                        currency=provider.currency,
-                        fetched_at=datetime.utcnow(),
-                        confidence=match.confidence,
-                        needs_review=match.needs_review,
-                        raw_response=matched_product,
-                    )
-                    quotes.append(quote)
-
-            # Calculate fees with currency conversion if needed
-            subtotal = sum(q.total_price for q in quotes)
-            target_currency = self.preferences.currency_override
-            fees = self.fee_calculator.calculate(provider, subtotal, target_currency)
-
-            # Convert item prices to target currency for comparison
-            if target_currency and target_currency != provider.currency:
-                for quote in quotes:
-                    quote.unit_price = self.fee_calculator.convert_amount(
-                        quote.unit_price, provider.currency, target_currency
-                    )
-                    quote.total_price = self.fee_calculator.convert_amount(
-                        quote.total_price, provider.currency, target_currency
-                    )
-                    quote.currency = target_currency
-
-            basket = Basket(
-                provider_id=provider.id,
-                provider_name=provider.display_name,
-                items=quotes,
-                fees=fees,
-                serviceable=True,
-                manual_add_needed=requires_manual_add(provider),
-                fetched_at=datetime.utcnow(),
-            )
-            return basket
+            return self._create_basket(provider, quotes, location.pincode)
 
         except Exception as e:
-            # Graceful degradation - return basket with error info
-            return Basket(
-                provider_id=provider.id,
-                provider_name=provider.display_name,
-                serviceable=False,
-                serviceability_notes=f"Provider error: {str(e)}",
-                manual_add_needed=requires_manual_add(provider),
+            return self._create_unavailable_basket(provider, f"Provider error: {str(e)}")
+
+    def _create_unavailable_basket(self, provider: Provider, notes: str) -> Basket:
+        """Create a basket for an unavailable provider."""
+        return Basket(
+            provider_id=provider.id,
+            provider_name=provider.display_name,
+            serviceable=False,
+            serviceability_notes=notes,
+            manual_add_needed=requires_manual_add(provider),
+        )
+
+    async def _search_and_match_item(
+        self,
+        driver,
+        item: GroceryItem,
+        pincode: str,
+        address: str | None,
+        provider: Provider,
+    ) -> PriceQuote | None:
+        """Search for a single item and create a price quote if matched."""
+        search_query = item.display_name()
+        results = await driver.search_products(search_query, pincode, address)
+
+        if not results:
+            return None
+
+        match = self.product_matcher.match(item, provider.id, results)
+        if not match or match.confidence == MatchConfidence.NO_MATCH:
+            return None
+
+        matched_product = next(
+            (p for p in results if p.get("id") == match.product_id),
+            None,
+        )
+        if not matched_product:
+            return None
+
+        return self._create_price_quote(item, matched_product, match, provider)
+
+    def _create_price_quote(
+        self,
+        item: GroceryItem,
+        matched_product: dict,
+        match,
+        provider: Provider,
+    ) -> PriceQuote | None:
+        """Create a price quote from a matched product."""
+        price = float(matched_product.get("price", 0))
+        size = matched_product.get("size", item.size)
+
+        normalized = self.unit_normalizer.normalize(size)
+        if not normalized:
+            return None
+
+        unit_price = self.unit_normalizer.unit_price(price, size)
+        if unit_price is None:
+            return None
+
+        return PriceQuote(
+            provider_id=provider.id,
+            item_name=item.name,
+            matched_product_id=match.product_id,
+            matched_product_name=match.product_name,
+            unit_price=unit_price,
+            normalized_unit=normalized,
+            total_price=unit_price * normalized.amount * item.quantity,
+            quantity=item.quantity,
+            currency=provider.currency,
+            fetched_at=datetime.utcnow(),
+            confidence=match.confidence,
+            needs_review=match.needs_review,
+            raw_response=matched_product,
+        )
+
+    def _create_basket(self, provider: Provider, quotes: list[PriceQuote], pincode: str) -> Basket:
+        """Create a basket from quotes with fees and currency conversion."""
+        subtotal = sum(q.total_price for q in quotes)
+        target_currency = self.preferences.currency_override
+        fees = self.fee_calculator.calculate(provider, subtotal, target_currency)
+
+        if target_currency and target_currency != provider.currency:
+            quotes = self._convert_quotes_currency(quotes, provider.currency, target_currency)
+
+        return Basket(
+            provider_id=provider.id,
+            provider_name=provider.display_name,
+            items=quotes,
+            fees=fees,
+            serviceable=True,
+            manual_add_needed=requires_manual_add(provider),
+            fetched_at=datetime.utcnow(),
+        )
+
+    def _convert_quotes_currency(
+        self,
+        quotes: list[PriceQuote],
+        from_currency: Currency,
+        to_currency: Currency,
+    ) -> list[PriceQuote]:
+        """Convert quote prices to target currency."""
+        for quote in quotes:
+            quote.unit_price = self.fee_calculator.convert_amount(
+                quote.unit_price, from_currency, to_currency
             )
+            quote.total_price = self.fee_calculator.convert_amount(
+                quote.total_price, from_currency, to_currency
+            )
+            quote.currency = to_currency
+        return quotes
 
     async def compare(
         self,
