@@ -40,15 +40,16 @@ def _parse_items(items_data: list[dict]) -> list[GroceryItem]:
 
 def _get_location(location_name: str | None) -> Location:
     """Get location by name or default."""
+    from qcompare.errors import QCompareError
     if location_name:
         from qcompare.config import get_location
         loc = get_location(location_name)
         if not loc:
-            raise create_error(ErrorCode.VALIDATION_INVALID_LOCATION, f"Location '{location_name}' not found", "Check location name")
+            raise QCompareError(create_error(ErrorCode.VALIDATION_INVALID_LOCATION, f"Location '{location_name}' not found", "Check location name"))
         return loc
     loc = get_default_location()
     if not loc:
-        raise create_error(ErrorCode.VALIDATION_INVALID_LOCATION, "No default location set", "Add a location first")
+        raise QCompareError(create_error(ErrorCode.VALIDATION_INVALID_LOCATION, "No default location set", "Add a location first"))
     return loc
 
 
