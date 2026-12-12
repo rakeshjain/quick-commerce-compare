@@ -6,23 +6,25 @@ from qcompare.core.matching import MatchConfidence, ProductMatcher
 from qcompare.core.models import GroceryItem, Preference, ProductEquivalence
 
 
+@pytest.fixture
+def sample_products():
+    return [
+        {"id": "amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 68, "size": "1L"},
+        {"id": "amul-milk-500ml", "name": "Amul Milk 500ml", "brand": "Amul", "price": 36, "size": "500ml"},
+        {"id": "mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 66, "size": "1L"},
+        {"id": "nestle-milk-1l", "name": "Nestle Milk 1L", "brand": "Nestle", "price": 70, "size": "1L"},
+        {"id": "bread-brown-400g", "name": "Brown Bread 400g", "brand": "Modern", "price": 45, "size": "400g"},
+        {"id": "eggs-12pcs", "name": "Eggs 12 pcs", "brand": "Farm Fresh", "price": 72, "size": "12pcs"},
+    ]
+
+
+@pytest.fixture
+def matcher():
+    return ProductMatcher()
+
+
 class TestBrandStrictMatching:
     """Tests for brand-strict matching functionality."""
-
-    @pytest.fixture
-    def sample_products(self):
-        return [
-            {"id": "amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 68, "size": "1L"},
-            {"id": "amul-milk-500ml", "name": "Amul Milk 500ml", "brand": "Amul", "price": 36, "size": "500ml"},
-            {"id": "mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 66, "size": "1L"},
-            {"id": "nestle-milk-1l", "name": "Nestle Milk 1L", "brand": "Nestle", "price": 70, "size": "1L"},
-            {"id": "bread-brown-400g", "name": "Brown Bread 400g", "brand": "Modern", "price": 45, "size": "400g"},
-            {"id": "eggs-12pcs", "name": "Eggs 12 pcs", "brand": "Farm Fresh", "price": 72, "size": "12pcs"},
-        ]
-
-    @pytest.fixture
-    def matcher(self):
-        return ProductMatcher()
 
     def test_brand_strict_on_item_matches_only_same_brand(self, matcher, sample_products):
         """Item with brand_strict=True should only match products of same brand."""

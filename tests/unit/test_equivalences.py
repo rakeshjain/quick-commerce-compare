@@ -6,28 +6,31 @@ from qcompare.core.matching import MatchConfidence, ProductMatcher
 from qcompare.core.models import GroceryItem, Preference, ProductEquivalence
 
 
+@pytest.fixture
+def sample_products_fake():
+    return [
+        {"id": "amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 68, "size": "1L"},
+        {"id": "amul-milk-500ml", "name": "Amul Milk 500ml", "brand": "Amul", "price": 36, "size": "500ml"},
+        {"id": "mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 66, "size": "1L"},
+        {"id": "nestle-milk-1l", "name": "Nestle Milk 1L", "brand": "Nestle", "price": 70, "size": "1L"},
+    ]
+
+
+@pytest.fixture
+def sample_products_zepto():
+    return [
+        {"id": "zepto-amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 67, "size": "1L"},
+        {"id": "zepto-mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 65, "size": "1L"},
+    ]
+
+
+@pytest.fixture
+def matcher():
+    return ProductMatcher()
+
+
 class TestProductEquivalences:
     """Tests for product equivalence matching functionality."""
-
-    @pytest.fixture
-    def sample_products_fake(self):
-        return [
-            {"id": "amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 68, "size": "1L"},
-            {"id": "amul-milk-500ml", "name": "Amul Milk 500ml", "brand": "Amul", "price": 36, "size": "500ml"},
-            {"id": "mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 66, "size": "1L"},
-            {"id": "nestle-milk-1l", "name": "Nestle Milk 1L", "brand": "Nestle", "price": 70, "size": "1L"},
-        ]
-
-    @pytest.fixture
-    def sample_products_zepto(self):
-        return [
-            {"id": "zepto-amul-milk-1l", "name": "Amul Milk 1L", "brand": "Amul", "price": 67, "size": "1L"},
-            {"id": "zepto-mother-dairy-milk-1l", "name": "Mother Dairy Milk 1L", "brand": "Mother Dairy", "price": 65, "size": "1L"},
-        ]
-
-    @pytest.fixture
-    def matcher(self):
-        return ProductMatcher()
 
     def test_equivalence_match_override_fuzzy(self, matcher, sample_products_fake):
         """Equivalence should override fuzzy matching."""
