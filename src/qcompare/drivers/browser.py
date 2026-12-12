@@ -105,6 +105,10 @@ class BrowserTransportDriver:
         if not actions:
             raise ValueError(f"Action '{action_name}' not defined for provider")
 
+        # Check allowlist for browser transport
+        if self.provider.allowlist and action_name not in self.provider.allowlist:
+            raise PermissionError(f"Action '{action_name}' not in provider allowlist")
+
         await self._rate_limit()
 
         for action in actions:
