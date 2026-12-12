@@ -28,7 +28,7 @@ from qcompare.drivers.mcp import create_mcp_driver
 from qcompare.drivers.http import create_http_driver
 from qcompare.drivers.browser import create_browser_driver
 from qcompare.drivers.cli import create_cli_driver
-from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down
+from qcompare.errors import ApplyError, ErrorCode, create_error, provider_down, QCompareError
 from qcompare.config import load_preferences
 
 
@@ -213,12 +213,13 @@ class ComparisonOrchestrator:
             providers = self.provider_loader.load_enabled()
 
         if not providers:
-            from qcompare.errors import QCompareError
-            raise QCompareError(create_error(
-                ErrorCode.PROVIDER_MISSING_CAPABILITY,
-                "No enabled providers available",
-                "Add providers with 'qcompare providers add' or enable existing ones",
-            ))
+            raise QCompareError(
+                create_error(
+                    ErrorCode.PROVIDER_MISSING_CAPABILITY,
+                    "No enabled providers available",
+                    "Add providers with 'qcompare providers add' or enable existing ones",
+                )
+            )
 
         # Search all providers in parallel
         tasks = [

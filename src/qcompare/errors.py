@@ -95,9 +95,11 @@ class ApplyError(BaseModel):
 class QCompareError(Exception):
     """Base exception for qcompare that wraps ApplyError."""
 
-    def __init__(self, apply_error: ApplyError):
+    def __init__(self, apply_error: ApplyError, cause: Exception | None = None):
         self.apply_error = apply_error
         super().__init__(f"{apply_error.error_code.value}: {apply_error.message}")
+        if cause:
+            self.__cause__ = cause
 
 
 def format_error(error: ApplyError) -> str:
@@ -216,13 +218,13 @@ def price_drift(item_name: str, planned_price: float, current_price: float, drif
     )
 
 
-def provider_down(provider_id: str) -> QCompareError:
-    return QCompareError(create_error(
+def provider_down(provider_id: str) -> ApplyError:
+    return create_error(
         ErrorCode.AUTH_PROVIDER_DOWN,
         f"Provider '{provider_id}' is unreachable",
         "Check network connectivity and provider status. Try again later.",
         provider_id=provider_id,
-    ))
+    )
 
 
 def rate_limited(provider_id: str, retry_after_seconds: int) -> ApplyError:
