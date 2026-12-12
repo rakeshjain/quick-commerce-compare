@@ -7,15 +7,6 @@
 | 0.1.x   | :white_check_mark: |
 | < 0.1   | :x:                |
 
-## Reporting a Vulnerability
-
-Please report security vulnerabilities to: **security@rakeshjain.example.com**
-
-Do not file public issues for security vulnerabilities. We will:
-1. Acknowledge receipt within 48 hours
-2. Provide a timeline for fix within 5 business days
-3. Keep you informed of progress
-
 ## Security Features
 
 - **No checkout/payment code paths** - Constitution III prohibits any order placement code
