@@ -178,8 +178,8 @@ class TestCompareMCP:
         from qcompare.interfaces.mcp_server import _tool_compare
 
         # Mock config functions to return our test location
-        with patch("qcompare.interfaces.mcp_server.get_location") as mock_get_location, \
-             patch("qcompare.interfaces.mcp_server.get_default_location") as mock_get_default_location:
+        with patch("qcompare.config.get_location") as mock_get_location, \
+             patch("qcompare.config.get_default_location") as mock_get_default_location:
             mock_get_location.return_value = location
             mock_get_default_location.return_value = location
 
