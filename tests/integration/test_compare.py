@@ -172,25 +172,33 @@ class TestCompareMCP:
 
     async def test_mcp_compare_tool(self, sample_items, location, patch_http_driver):
         """Test MCP compare tool."""
-        from qcompare.interfaces.mcp_server import _tool_compare
+        from unittest.mock import patch
+        from qcompare.interfaces.mcp_server import _tool_compare, _get_location
+        from qcompare.config import get_default_location
 
-        items_data = [{"name": item.name, "brand": item.brand, "size": item.size, "quantity": item.quantity} for item in sample_items]
-        args = {"items": items_data, "location": location.name}
+        # Mock config functions to return our test location
+        with patch("qcompare.interfaces.mcp_server.get_location") as mock_get_location, \
+             patch("qcompare.interfaces.mcp_server.get_default_location") as mock_get_default_location:
+            mock_get_location.return_value = location
+            mock_get_default_location.return_value = location
 
-        result = await _tool_compare(args)
+            items_data = [{"name": item.name, "brand": item.brand, "size": item.size, "quantity": item.quantity} for item in sample_items]
+            args = {"items": items_data, "location": location.name}
 
-        assert result.is_error is False
-        import json
-        data = json.loads(result.content[0].text)
-        assert isinstance(data, list)
-        assert len(data) >= 1
+            result = await _tool_compare(args)
 
-        # Check fake provider in results
-        fake_data = next((b for b in data if b["provider_id"] == "fake"), None)
-        assert fake_data is not None
-        assert fake_data["serviceable"] is True
-        assert "items" in fake_data
-        assert len(fake_data["items"]) >= 1
+            assert result.is_error is False
+            import json
+            data = json.loads(result.content[0].text)
+            assert isinstance(data, list)
+            assert len(data) >= 1
+
+            # Check fake provider in results
+            fake_data = next((b for b in data if b["provider_id"] == "fake"), None)
+            assert fake_data is not None
+            assert fake_data["serviceable"] is True
+            assert "items" in fake_data
+            assert len(fake_data["items"]) >= 1
 
 
 if __name__ == "__main__":
